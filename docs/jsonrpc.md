@@ -135,4 +135,4 @@ r.add_json("charge", |q: Charge| self.charge(q)) ... } }` and `service.mount`. e
 
 **What is still by hand, and why.** The client stub, one line a method: reflection reads and
 calls methods, it does not declare a type that implements a trait. **Connect** (HTTP + JSON, the second wire format
-of eider-rpc#1) is not implemented.
+of eider-rpc#1) is served from a `rpc/def` definition, not from a trait ([grpc.md](grpc.md)).

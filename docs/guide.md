@@ -35,14 +35,13 @@ TLS-terminating proxy; TLS 1.3 written in Eider is planned (eider-lang's
 ### 1. The package
 
 ```sh
-$EIDER/scripts/eider-pkg -C notes init
+eider new notes
 cd notes
-$EIDER/scripts/eider-pkg add http --git https://github.com/klxdev/eider-http.git --version 0.1.0 --uses net,io,clock,threads
-$EIDER/scripts/eider-pkg add rpc --git https://github.com/klxdev/eider-rpc.git --version 0.1.0 --uses net,io,clock
+eider add http --git https://github.com/klxdev/eider-http.git --version 0.11.0
+eider add rpc --git https://github.com/klxdev/eider-rpc.git --version 0.11.0
 ```
 
-The `http` package needs `net`, `io`, `clock` and `threads` for its server and client, rpc
-`net`, `io` and `clock` for its client calls, and you grant them explicitly (eider-lang's
+`eider add` grants each package what it uses and writes it to `eider.toml` (eider-lang's
 guide, "Capabilities"):
 
 ```toml
@@ -50,16 +49,17 @@ guide, "Capabilities"):
 name = "notes"
 version = "0.1.0"
 main = "main.ei"
+eider = "0.11"
 
 [deps.http]
 git = "https://github.com/klxdev/eider-http.git"
-version = "0.1.0"
-uses = ["net", "io", "clock", "threads"]
+version = "0.11.0"
+uses = ["clock", "fs", "io", "net", "threads"]
 
 [deps.rpc]
 git = "https://github.com/klxdev/eider-rpc.git"
-version = "0.1.0"
-uses = ["net", "io", "clock"]
+version = "0.11.0"
+uses = ["clock", "io", "net", "threads"]
 ```
 
 To work on checkouts of these repositories instead (offline, or with your own changes),
@@ -311,9 +311,8 @@ task group.
 
 ## Limits to know
 
-- One OS thread serves one connection at a time: `cfg.workers` bounds concurrency, and
-  connections beyond the queue get 503. Stackless tasks, which lift this without changing
-  `serve`'s signature, are planned.
+- One lightweight task serves each connection: `cfg.workers` bounds how many are served at once, and
+  connections beyond the queue get 503 (eider-http's `docs/services.md`).
 - A trap in a handler (an overflow, an index out of bounds, `unwrap` on `None`) ends the
   process. Validate input before arithmetic; eider-rpc's examples/kvstore checks for overflow
   before adding. Containing traps is planned.
@@ -321,7 +320,7 @@ task group.
   answer, not the thread. Pass `req.deadline` down to anything that waits.
 - Bodies are read whole (up to `Limits.max_body`, 1 MiB by default); streaming bodies are
   planned. Floats aren't in the language yet, so there are no `number` schemas.
-- No TLS in the server: put it behind a proxy.
+- TLS is opt-in (eider-http's `http/secure`); without it, put the server behind a proxy.
 
 eider-http's `docs/services.md`, eider-rpc's `docs/jsonrpc.md` and eider-openapi's
 `docs/openapi.md` describe the architecture, the limits and defaults, and the security
