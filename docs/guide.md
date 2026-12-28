@@ -1,10 +1,10 @@
 # Building a JSON-RPC service
 
 This guide builds a small JSON-RPC 2.0 service step by step with eider-rpc's
-`rpc/jsonrpc` on [eider-http](https://github.com/klxdev/eider-http) (HTTP/1.1 server and
+`rpc/jsonrpc` on [eider-http](https://github.com/eider-lang/eider-http) (HTTP/1.1 server and
 client, router, middleware), on std's sockets, deadlines and thread pool. It was the first
 half of eider-lang's "Services" guide; the second half, a REST service with OpenAPI, is
-[eider-openapi](https://github.com/klxdev/eider-openapi)'s docs/guide.md.
+[eider-openapi](https://github.com/eider-lang/eider-openapi)'s docs/guide.md.
 
 [`examples/kvstore`](../examples/kvstore/kv.ei) goes further than this page: a key-value
 store and a calculator over JSON-RPC, a REST route, graceful shutdown on SIGTERM, the

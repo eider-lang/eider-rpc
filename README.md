@@ -1,8 +1,8 @@
 # eider-rpc
 
-RPC services for [Eider](https://github.com/klxdev/eider-lang), on
-[eider-http](https://github.com/klxdev/eider-http) and
-[eider-json](https://github.com/klxdev/eider-json). Today that is JSON-RPC 2.0 over HTTP
+RPC services for [Eider](https://github.com/eider-lang/eider-lang), on
+[eider-http](https://github.com/eider-lang/eider-http) and
+[eider-json](https://github.com/eider-lang/eider-json). Today that is JSON-RPC 2.0 over HTTP
 `POST` (`rpc/jsonrpc`): a dispatch table, typed methods (decoder, function, encoder),
 batches and notifications as the specification says, the HTTP handler and, in `rpc/client`, a client.
 `rpc/remote` is the typed client of a service. `rpc/service` makes a service a trait of your own: methods are plain typed functions whose
@@ -50,7 +50,7 @@ sh scripts/test.sh      # build, then tests/*.ei and examples/*/tests/*.ei again
 EIDER_TOOLCHAIN=../eider-lang sh scripts/test.sh   # the same, against an eider-lang checkout
 ```
 
-The scripts use the toolchain [`eider`](https://github.com/klxdev/eider-lang/blob/main/docs/site/tooling/eider.md)
+The scripts use the toolchain [`eider`](https://github.com/eider-lang/eider-lang/blob/main/docs/site/tooling/eider.md)
 picks: `$EIDER_TOOLCHAIN` (an installed toolchain's directory, or an eider-lang checkout for
 unreleased work), else the installed release for `eider.toml`'s `eider = "0.11"` (what
 `eider toolchain show` prints here). Install `eider` and the latest toolchain with
