@@ -14,17 +14,17 @@ uses = ["net", "io", "clock", "threads"]
 # the server and client: sockets, deadlines, worker threads; files for the profiler's
 # /debug/profile (http/profiling)
 [deps.http]
-git = "https://github.com/klxdev/eider-http.git"
-version = "0.11.0"
+git = "https://github.com/eider-lang/eider-http.git"
+version = "0.11.1"
 uses = ["net", "io", "clock", "threads", "fs"]
 
 # reading results in the end-to-end test; pure
 [deps.json]
-git = "https://github.com/klxdev/eider-json.git"
-version = "0.11.0"
+git = "https://github.com/eider-lang/eider-json.git"
+version = "0.11.1"
 
 # the service's log records (main.ei); it writes with io and clock
 [deps.logging]
-git = "https://github.com/klxdev/eider-logging.git"
-version = "0.11.0"
+git = "https://github.com/eider-lang/eider-logging.git"
+version = "0.11.1"
 uses = ["io", "clock"]

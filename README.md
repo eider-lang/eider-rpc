@@ -19,8 +19,8 @@
 
 ```sh
 eider new shop && cd shop
-eider add rpc --git https://github.com/klxdev/eider-rpc.git --version 0.11.0
-eider add http --git https://github.com/klxdev/eider-http.git --version 0.11.0
+eider add rpc --git https://github.com/eider-lang/eider-rpc.git --version 0.11.1
+eider add http --git https://github.com/eider-lang/eider-http.git --version 0.11.1
 ```
 
 It grants rpc `clock`, `io`, `net` and `threads`, and [eider-http](https://github.com/eider-lang/eider-http), which serves it, the same and
