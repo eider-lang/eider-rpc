@@ -262,6 +262,7 @@ runs:
 
 ```eider,ignore
 // tests/e2e_test.ei (needs `eider-pkg add json --path ...` too)
+import std.ioerror
 import std.net
 import std.task
 import std.time
@@ -271,7 +272,7 @@ import http.client
 import rpc.client as rpcclient
 import notes
 
-fn show(r: Result[rpcclient.Reply, String]) uses io {
+fn show(r: Result[rpcclient.Reply, ioerror.Error]) uses io {
     match r {
         Ok(rpcclient.Value(d, n)) => print(String.from_bytes(json.write(d, n)).unwrap())
         Ok(rpcclient.Fault(e)) => print(e.code)

@@ -61,7 +61,7 @@ fn main() uses io, fs {
                 path.append(x.path.copy())
                 match fs.write(path.bytes(), x.text.bytes()) {
                     Ok(z) => {}
-                    Err(e) => { io.errln(e.bytes()) }
+                    Err(e) => { io.errln(e.message.bytes()) }
                 }
                 io.outln(path.bytes())
             }
@@ -79,7 +79,7 @@ fn main() uses io, fs {
                 path.append(x.path.copy())
                 match fs.write(path.bytes(), x.text.bytes()) {
                     Ok(z) => {}
-                    Err(e) => { io.errln(e.bytes()) }
+                    Err(e) => { io.errln(e.message.bytes()) }
                 }
                 io.outln(path.bytes())
             }

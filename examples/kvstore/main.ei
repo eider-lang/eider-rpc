@@ -64,7 +64,7 @@ fn main() uses io, fs, net, clock, threads {
     let srv = match server.listen(net.ipv4(127, 0, 0, 1, s.port as i32), server.config()) {
         Ok(l) => l
         Err(e) => {
-            log.error("cannot listen", logging.fields().error(e))
+            log.error("cannot listen", logging.fields().error(e.message))
             env.exit(service.EX_UNAVAILABLE)
             return
         }
@@ -80,7 +80,7 @@ fn main() uses io, fs, net, clock, threads {
     let watcher = match service.cancel_on_term(tok) {
         Ok(w) => w
         Err(e) => {
-            log.error("cannot watch signals", logging.fields().error(e))
+            log.error("cannot watch signals", logging.fields().error(e.message))
             env.exit(service.EX_SOFTWARE)
             return
         }
@@ -91,7 +91,7 @@ fn main() uses io, fs, net, clock, threads {
     match srv.serve(kv.app_with(kv.store(), prof), tok) {
         Ok(st) => log.info("stopped", logging.fields().int("requests", st.requests).int("connections", st.connections))
         Err(e) => {
-            log.error("the server failed", logging.fields().error(e))
+            log.error("the server failed", logging.fields().error(e.message))
             code = service.EX_SOFTWARE
         }
     }

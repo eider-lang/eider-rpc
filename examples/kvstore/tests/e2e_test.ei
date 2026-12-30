@@ -6,7 +6,9 @@
 
 import core.sys
 import std.bytes
+import std.error
 import std.io
+import std.ioerror
 import std.net
 import std.task
 import std.time
@@ -18,7 +20,7 @@ import rpc.jsonrpc
 import rpc.client as rpcclient
 import kvstore.kv
 
-fn show(r: Result[rpcclient.Reply, String]) uses io {
+fn show(r: Result[rpcclient.Reply, ioerror.Error]) uses io {
     match r {
         Ok(rpcclient.Value(d, n)) => io.outln(bytes.concat(sys.lit("= "), json.write(d, n)))
         Ok(rpcclient.Fault(e)) => {
@@ -86,7 +88,7 @@ fn main() uses io, net, clock, threads {
     let mut g: task.Group[i64] = task.group(tok.child())
     for w in 0..4 {
         let who = w as i64
-        g.spawn(|tk: task.Token| -> Result[i64, String] {
+        g.spawn(|tk: task.Token| -> Result[i64, error.Failure] {
             let mut cc = client.connect(addr, tk.bound(dl))?
             let mut stored: i64 = 0
             for i in 0..25 {
@@ -99,7 +101,7 @@ fn main() uses io, net, clock, threads {
                 bytes.append(inout params, sys.lit(", \"v\"]"))
                 match rpcclient.call(inout cc, "/rpc", "kv.put", params, i as i64, tk.bound(dl))? {
                     rpcclient.Value(d, n) => { stored += 1 }
-                    rpcclient.Fault(e) => { return Err(sys.to_string(e.message)) }
+                    rpcclient.Fault(e) => { return error.fail(sys.to_string(e.message)) }
                 }
             }
             cc.close()

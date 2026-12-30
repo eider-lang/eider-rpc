@@ -9,6 +9,7 @@
 
 import core.sys
 import std.bytes
+import std.ioerror
 import std.time
 import json
 import http
@@ -86,7 +87,7 @@ pub fn parse_reply(body: List[u8], id: i64) -> Result[Reply, String] {
     Ok(Fault(jsonrpc.error_data(code.unwrap(), msg.unwrap(), data)))
 }
 
-fn post(inout c: client.Conn, target: List[u8], body: List[u8], dl: time.Deadline) -> Result[http.Response, String] uses net, io, clock {
+fn post(inout c: client.Conn, target: List[u8], body: List[u8], dl: time.Deadline) -> Result[http.Response, ioerror.Error] uses net, io, clock {
     let mut req = http.request("POST", target)
     req.set_header("Content-Type", sys.lit("application/json"))
     req.body = body
@@ -94,23 +95,23 @@ fn post(inout c: client.Conn, target: List[u8], body: List[u8], dl: time.Deadlin
 }
 
 /// Calls `method` with `params` (JSON text; empty for none) at `target` on `c`, with id `id`.
-pub fn call(inout c: client.Conn, target: str, method: str, params: List[u8], id: i64, dl: time.Deadline) -> Result[Reply, String] uses net, io, clock {
+pub fn call(inout c: client.Conn, target: str, method: str, params: List[u8], id: i64, dl: time.Deadline) -> Result[Reply, ioerror.Error] uses net, io, clock {
     let resp = post(inout c, sys.lit(target), request_body(sys.lit(method), params, Some(id)), dl)?
     if resp.status != 200 {
         let mut m = String.from("jsonrpc: HTTP status ")
         m.append(String.from_int(resp.status as i64))
-        return Err(m)
+        return Err(ioerror.invalid_data(m))
     }
-    parse_reply(resp.body, id)
+    parse_reply(resp.body, id).map_err(ioerror.invalid_data)
 }
 
 /// Sends a notification (no reply expected: Ok when the server answered 204).
-pub fn notify(inout c: client.Conn, target: str, method: str, params: List[u8], dl: time.Deadline) -> Result[bool, String] uses net, io, clock {
+pub fn notify(inout c: client.Conn, target: str, method: str, params: List[u8], dl: time.Deadline) -> Result[bool, ioerror.Error] uses net, io, clock {
     let resp = post(inout c, sys.lit(target), request_body(sys.lit(method), params, None), dl)?
     if resp.status != 204 {
         let mut m = String.from("jsonrpc: HTTP status ")
         m.append(String.from_int(resp.status as i64))
-        return Err(m)
+        return Err(ioerror.invalid_data(m))
     }
     Ok(true)
 }

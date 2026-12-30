@@ -53,7 +53,7 @@ impl Remote {
         req.body = rpcclient.request_body(sys.lit(method), params, Some(1))
         let resp = match client.fetch(self.addr, req, dl) {
             Ok(r) => r
-            Err(m) => { return Err(transport(m)) }
+            Err(m) => { return Err(transport(m.message)) }
         }
         if resp.status != 200 {
             let mut m = String.from("HTTP status ")
