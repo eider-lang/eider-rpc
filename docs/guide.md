@@ -27,8 +27,7 @@ profiler's labels and endpoints, and an end-to-end test.
 | middleware | `http/middleware`, `http/metrics`, `http/problem` | request ids, access logs, timeouts, CORS, bearer and Basic auth, metrics, problem+json errors |
 
 The server speaks plain HTTP. Run it on loopback or a private interface behind a
-TLS-terminating proxy; TLS 1.3 written in Eider is planned (eider-lang's
-`docs/design/roadmap.md`, P1.4).
+TLS-terminating proxy; TLS 1.3 written in Eider is planned.
 
 ## A JSON-RPC service, step by step
 
@@ -151,7 +150,7 @@ pub fn rpc(s: Store) -> jsonrpc.Table {
 
 A missing or wrongly typed parameter is answered with `-32602 Invalid params` and the
 reason, before your function runs. The decoders and encoders are written by hand today;
-deriving them from the types is planned (JSON derive, eider-lang's roadmap P0.10).
+deriving them from the types is planned (JSON derive).
 
 ### 4. Routes
 

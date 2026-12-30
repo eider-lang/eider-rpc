@@ -2,7 +2,7 @@
 
 `rpc/jsonrpc` (also `import rpc`) is JSON-RPC 2.0 over HTTP `POST`, on eider-http's
 server, router and client and eider-json. It is the first milestone of Eider's RPC work
-(eider-lang's docs/design/roadmap.md P1.1; decisions C7 and C47 in eider-lang's
+(decisions C7 and C47 in eider-lang's
 docs/decisions.md). Until eider-lang U19 it was `http/jsonrpc` in eider-lang's
 packages/http; this is that module with its history, and the JSON-RPC parts of what is now
 eider-http's docs/services.md.
