@@ -88,7 +88,7 @@ fn main() uses io, net, clock, threads {
     let mut g: task.Group[i64] = task.group(tok.child())
     for w in 0..4 {
         let who = w as i64
-        g.spawn(|tk: task.Token| -> Result[i64, error.Failure] {
+        g.spawn(|tk| -> Result[i64, error.Failure] {
             let mut cc = client.connect(addr, tk.bound(dl))?
             let mut stored: i64 = 0
             for i in 0..25 {
