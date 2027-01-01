@@ -28,37 +28,37 @@ import rpc.jsonrpc
 import http.profiling
 
 // `keys` keeps insertion order for kv.keys (iterating the Map gives its slot order)
-type Kv = { keys: List[List[u8]], vals: Map[List[u8], List[u8]] }
+private type Kv = { keys: List[List[u8]], vals: Map[List[u8], List[u8]] }
 
 /// The service's state; copies share it.
-pub type Store = { st: sync.Lock[Kv] }
+type Store = { st: sync.Lock[Kv] }
 
-pub fn store() -> Store { Store(sync.lock(Kv(List.new(), Map.new()))) }
+fn store() -> Store { Store(sync.lock(Kv(List.new(), Map.new()))) }
 
-fn opt_string(v: Option[List[u8]]) -> List[u8] {
+private fn opt_string(v: Option[List[u8]]) -> List[u8] {
     match v {
         Some(s) => jsonrpc.string(s)
         None => jsonrpc.nothing()
     }
 }
 
-type Put = { key: List[u8], value: List[u8] }
+private type Put = { key: List[u8], value: List[u8] }
 
-fn put_args(p: jsonrpc.Params) -> Result[Put, jsonrpc.Error] {
+private fn put_args(p: jsonrpc.Params) -> Result[Put, jsonrpc.Error] {
     p.at_most(2)?
     Ok(Put(p.str(0, "key")?, p.str(1, "value")?))
 }
 
-fn key_arg(p: jsonrpc.Params) -> Result[List[u8], jsonrpc.Error] {
+private fn key_arg(p: jsonrpc.Params) -> Result[List[u8], jsonrpc.Error] {
     p.at_most(1)?
     p.str(0, "key")
 }
 
 @[derive(Deserialize)]
-type Two = { a: i64, b: i64 }
+private type Two = { a: i64, b: i64 }
 
 
-fn two_ints(p: jsonrpc.Params) -> Result[Two, jsonrpc.Error] {
+private fn two_ints(p: jsonrpc.Params) -> Result[Two, jsonrpc.Error] {
     if p.named() {
         // `{"a": 1, "b": 2}`: the derived decoder (eider-json), which rejects other members
         return match Two.deserialize(json.deserializer(p.doc, p.node)) {
@@ -72,7 +72,7 @@ fn two_ints(p: jsonrpc.Params) -> Result[Two, jsonrpc.Error] {
 
 /// kv.stats's result, written by the derived encoder.
 @[derive(Serialize), serialization(rename_all = "camelCase")]
-type Stats = { keys: u64, value_bytes: u64 }
+private type Stats = { keys: u64, value_bytes: u64 }
 
 impl Store {
     fn put(self, k: List[u8], v: List[u8]) -> Option[List[u8]] {
@@ -118,7 +118,7 @@ impl Store {
 }
 
 /// The JSON-RPC methods over `s`.
-pub fn rpc(s: Store) -> jsonrpc.Table {
+fn rpc(s: Store) -> jsonrpc.Table {
     let mut t = jsonrpc.table()
     t.add_typed("kv.put", put_args, opt_string, |a: Put| -> Result[Option[List[u8]], jsonrpc.Error] { Ok(s.put(a.key, a.value)) })
     t.add_typed("kv.get", key_arg, opt_string, |k: List[u8]| -> Result[Option[List[u8]], jsonrpc.Error] { Ok(s.get(k)) })
@@ -153,7 +153,7 @@ pub fn rpc(s: Store) -> jsonrpc.Table {
 
 /// The whole service: /rpc, /health and /kv/:key, each route under the profiler's `method`
 /// and `route` labels (eider-http's http/profiling; nothing without --profile).
-pub fn app(s: Store) -> http.Handler {
+fn app(s: Store) -> http.Handler {
     let mut r = routes(s)
     profiling.label_routes(inout r)
     router.handler(r)
@@ -161,14 +161,14 @@ pub fn app(s: Store) -> http.Handler {
 
 /// `app` plus the profiler's /debug/profile and /debug/heap when `o` enables them (main.ei:
 /// KVSTORE_PROFILING=true).
-pub fn app_with(s: Store, o: profiling.Options) -> http.Handler uses fs, io, clock {
+fn app_with(s: Store, o: profiling.Options) -> http.Handler uses fs, io, clock {
     let mut r = routes(s)
     profiling.label_routes(inout r)
     profiling.mount(inout r, o)
     router.handler(r)
 }
 
-fn routes(s: Store) -> router.Router {
+private fn routes(s: Store) -> router.Router {
     let mut r = router.new()
     r.post("/rpc", jsonrpc.handler(rpc(s)))
     r.get("/health", |q: http.Request| -> http.Response { http.text(200, "ok") })

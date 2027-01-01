@@ -19,26 +19,26 @@ import proto.parser
 import proto.gen as pgen
 
 /// A generated module: its name, file name and source.
-pub type Out = { modname: String, path: String, text: String }
+type Out = { modname: String, path: String, text: String }
 
-fn cat[T: strings.Text](a: String, b: T) -> String {
+private fn cat[T: strings.Text](a: String, b: T) -> String {
     let mut l = a.copy()
     l.append(b.text())
     l
 }
 
-fn q(s: String) -> String { cat(cat(String.from("\""), s), "\"") }
+private fn q(s: String) -> String { cat(cat(String.from("\""), s), "\"") }
 
-fn alias_of(mods: List[String], m: String) -> String {
+private fn alias_of(mods: List[String], m: String) -> String {
     for i in 0..mods.len() {
         if mods[i] == m { return if i == 0 { String.from("pb") } else { cat(String.from("m"), i.to_string()) } }
     }
     m
 }
 
-fn type_in(tr: pgen.TypeRef, mods: List[String]) -> String { cat(cat(alias_of(mods, tr.modname.copy()), "."), tr.eider.copy()) }
+private fn type_in(tr: pgen.TypeRef, mods: List[String]) -> String { cat(cat(alias_of(mods, tr.modname.copy()), "."), tr.eider.copy()) }
 
-fn codec_of(tr: pgen.TypeRef, mods: List[String]) -> String {
+private fn codec_of(tr: pgen.TypeRef, mods: List[String]) -> String {
     let mut t = String.from("def.codec[")
     t.append(type_in(tr.copy(), mods))
     t.push_str("](reg, ")
@@ -47,7 +47,7 @@ fn codec_of(tr: pgen.TypeRef, mods: List[String]) -> String {
     t
 }
 
-fn gen_file(f: parser.File, rs: pgen.Resolver, opt: pgen.Options) -> Result[Out, String] {
+private fn gen_file(f: parser.File, rs: pgen.Resolver, opt: pgen.Options) -> Result[Out, String] {
     let own = rs.module_of_path(f.path.copy())
     let name = cat(own.copy(), "_grpc")
     let mut mods: List[String] = List.new()
@@ -213,7 +213,7 @@ fn gen_file(f: parser.File, rs: pgen.Resolver, opt: pgen.Options) -> Result[Out,
 }
 
 /// A `_grpc` module for each file of `files` that has services.
-pub fn generate(files: List[parser.File], opt: pgen.Options) -> Result[List[Out], String] {
+fn generate(files: List[parser.File], opt: pgen.Options) -> Result[List[Out], String] {
     let rs = pgen.resolver(files.copy(), opt.copy_options())
     let mut out: List[Out] = List.new()
     for f in files {

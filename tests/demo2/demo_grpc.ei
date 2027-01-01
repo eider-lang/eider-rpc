@@ -7,7 +7,7 @@ import rpc.grpc
 import rpc.tests.demo2.demo as pb
 
 /// The functions that implement Greeter (`demo.Greeter`).
-pub type GreeterHandlers = {
+type GreeterHandlers = {
     say_hello: fn(def.Ctx, pb.HelloRequest) -> Result[pb.HelloReply, def.Status],
     fail: fn(def.Ctx, pb.HelloRequest) -> Result[pb.HelloReply, def.Status],
     meta: fn(def.Ctx, pb.HelloRequest) -> Result[pb.HelloReply, def.Status],
@@ -18,7 +18,7 @@ pub type GreeterHandlers = {
 }
 
 /// Greeter as a service for `grpc.handler`, `grpc.middleware`, `connect.handler`, `def.mount_jsonrpc`.
-pub fn greeter_service(reg: proto.Registry, h: GreeterHandlers) -> def.Service uses clock {
+fn greeter_service(reg: proto.Registry, h: GreeterHandlers) -> def.Service uses clock {
     def.service("demo.Greeter")
         .unary("SayHello", def.codec[pb.HelloRequest](reg, "demo.HelloRequest"), def.codec[pb.HelloReply](reg, "demo.HelloReply"), h.say_hello)
         .unary("Fail", def.codec[pb.HelloRequest](reg, "demo.HelloRequest"), def.codec[pb.HelloReply](reg, "demo.HelloReply"), h.fail)
@@ -30,9 +30,9 @@ pub fn greeter_service(reg: proto.Registry, h: GreeterHandlers) -> def.Service u
 }
 
 /// A client of Greeter over a channel.
-pub type GreeterClient = { ch: grpc.Channel, reg: proto.Registry }
+type GreeterClient = { ch: grpc.Channel, reg: proto.Registry }
 
-pub fn greeter_client(ch: grpc.Channel, reg: proto.Registry) -> GreeterClient { GreeterClient(ch, reg) }
+fn greeter_client(ch: grpc.Channel, reg: proto.Registry) -> GreeterClient { GreeterClient(ch, reg) }
 
 impl GreeterClient {
     fn say_hello(self, req: pb.HelloRequest, o: grpc.CallOpts) -> Result[pb.HelloReply, def.Status] uses io, clock {

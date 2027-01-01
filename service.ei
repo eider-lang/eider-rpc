@@ -46,15 +46,15 @@ import http
 import rpc.jsonrpc
 
 /// Methods are added under a prefix (`billing.`).
-pub type Registry = { t: jsonrpc.Table, prefix: List[u8] }
+type Registry = { t: jsonrpc.Table, prefix: List[u8] }
 
 /// A service's registration (see the module comment).
-pub trait Service {
+trait Service {
     fn register(self, inout r: Registry)
 }
 
 /// Mounts `svc` on `t`: every method it registers is named `<prefix>.<name>`.
-pub fn mount[S: Service](inout t: jsonrpc.Table, prefix: str, svc: S) {
+fn mount[S: Service](inout t: jsonrpc.Table, prefix: str, svc: S) {
     let mut p = sys.lit(prefix)
     if p.len() > 0 { p.push(46) }
     let mut r = Registry(t.copy(), p)
@@ -68,7 +68,7 @@ pub fn mount[S: Service](inout t: jsonrpc.Table, prefix: str, svc: S) {
 /// parameter is a record), one without parameters as `add_none`; each returns
 /// `Result[R, jsonrpc.Error]`. The methods are read by reflection (`methods(dyn Billing)`), so a
 /// method added to the trait is served without another line.
-pub fn mount_trait[D](inout t: jsonrpc.Table, prefix: str, svc: D) {
+fn mount_trait[D](inout t: jsonrpc.Table, prefix: str, svc: D) {
     let mut p = sys.lit(prefix)
     if p.len() > 0 { p.push(46) }
     let mut r = Registry(t.copy(), p)
@@ -84,12 +84,12 @@ pub fn mount_trait[D](inout t: jsonrpc.Table, prefix: str, svc: D) {
     t = r.t
 }
 
-fn decode_failed(e: serialization.Error) -> jsonrpc.Error {
+private fn decode_failed(e: serialization.Error) -> jsonrpc.Error {
     jsonrpc.invalid_params(serialization.error_text(e))
 }
 
 /// `r` as JSON text, or why it can't be (a NaN): an internal error.
-pub fn encoded[R: serialization.Serialize](r: R) -> Result[List[u8], jsonrpc.Error] {
+fn encoded[R: serialization.Serialize](r: R) -> Result[List[u8], jsonrpc.Error] {
     match json.to_bytes(r) {
         Ok(b) => Ok(b)
         Err(e) => Err(jsonrpc.error_data(jsonrpc.INTERNAL_ERROR, sys.lit("Invalid result"), json.quote(serialization.error_text(e))))
@@ -98,7 +98,7 @@ pub fn encoded[R: serialization.Serialize](r: R) -> Result[List[u8], jsonrpc.Err
 
 /// The call's parameters as a `P` (a record): an object is P's members, an array is its fields
 /// in order, no parameters are `{}`.
-pub fn params_as[P: serialization.Deserialize](p: jsonrpc.Params) -> Result[P, jsonrpc.Error] {
+fn params_as[P: serialization.Deserialize](p: jsonrpc.Params) -> Result[P, jsonrpc.Error] {
     let mut d = p.doc.copy()
     let mut node = p.node.copy()
     if !p.present {
@@ -122,7 +122,7 @@ pub fn params_as[P: serialization.Deserialize](p: jsonrpc.Params) -> Result[P, j
 }
 
 /// The `params` node itself as a `P` (an array or object, whatever P decodes from).
-pub fn value_as[P: serialization.Deserialize](p: jsonrpc.Params) -> Result[P, jsonrpc.Error] {
+fn value_as[P: serialization.Deserialize](p: jsonrpc.Params) -> Result[P, jsonrpc.Error] {
     if !p.present { return Err(jsonrpc.invalid_params(sys.lit("parameters are required"))) }
     match P.deserialize(json.deserializer(p.doc, p.node)) {
         Ok(x) => Ok(x)

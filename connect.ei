@@ -25,7 +25,7 @@ import http
 import http.h2
 import rpc.def
 
-fn lower_code(code: i32) -> List[u8] {
+private fn lower_code(code: i32) -> List[u8] {
     let n = def.code_name(code).bytes()
     let mut out: List[u8] = List.new()
     for c in n { out.push(if c >= 65 && c <= 90 { c + 32 } else { c }) }
@@ -35,7 +35,7 @@ fn lower_code(code: i32) -> List[u8] {
 }
 
 /// The HTTP status Connect uses for a code.
-pub fn http_status(code: i32) -> i32 {
+fn http_status(code: i32) -> i32 {
     if code == def.CANCELLED { return 499 }
     if code == def.INVALID_ARGUMENT || code == def.FAILED_PRECONDITION || code == def.OUT_OF_RANGE { return 400 }
     if code == def.DEADLINE_EXCEEDED { return 504 }
@@ -49,7 +49,7 @@ pub fn http_status(code: i32) -> i32 {
     500
 }
 
-fn error_response(st: def.Status) -> http.Response {
+private fn error_response(st: def.Status) -> http.Response {
     let mut body = "{{\"code\":".bytes()
     body.extend(json.quote(lower_code(st.code)))
     if st.message.len() > 0 {
@@ -60,14 +60,14 @@ fn error_response(st: def.Status) -> http.Response {
     http.respond(http_status(st.code), "application/json", body)
 }
 
-fn is_type(ct: List[u8], want: str) -> bool {
+private fn is_type(ct: List[u8], want: str) -> bool {
     let m = http.media_type(ct)
     http.eq_s(m, want)
 }
 
 /// The Connect handler for `services`: mount it on a router (`r.post("/pkg.Service/Method", ...)` per method, or as the
 /// fallback) or use it as the server's handler.
-pub fn handler(services: List[def.Service]) -> http.Handler uses clock {
+fn handler(services: List[def.Service]) -> http.Handler uses clock {
     |q: http.Request| -> http.Response {
         if !http.eq_s(q.method, "POST") {
             let mut r = error_response(def.status(def.UNIMPLEMENTED, "Connect calls are POST requests"))
@@ -147,7 +147,7 @@ pub fn handler(services: List[def.Service]) -> http.Handler uses clock {
 // ---- streaming ----
 
 /// One envelope: flags (1 compressed, 2 end of stream), the length, the payload.
-pub fn envelope(flags: u8, payload: List[u8]) -> List[u8] {
+fn envelope(flags: u8, payload: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()
     out.push(flags)
     let n = payload.len()
@@ -160,7 +160,7 @@ pub fn envelope(flags: u8, payload: List[u8]) -> List[u8] {
 }
 
 /// The end-stream message: `{"error": {"code", "message"}, "metadata": {"key": ["value"]}}`, each only when there is something to say.
-pub fn end_stream(st: def.Status, trailers: List[http.Header]) -> List[u8] {
+fn end_stream(st: def.Status, trailers: List[http.Header]) -> List[u8] {
     let mut body: List[u8] = List.new()
     body.push(123)
     let mut first = true
@@ -192,14 +192,14 @@ pub fn end_stream(st: def.Status, trailers: List[http.Header]) -> List[u8] {
     envelope(2, body)
 }
 
-fn is_connect_stream(ct: List[u8]) -> bool {
+private fn is_connect_stream(ct: List[u8]) -> bool {
     let m = http.media_type(ct)
     http.eq_s(m, "application/connect+json") || http.eq_s(m, "application/connect+proto")
 }
 
-type EReader = { st: h2.Stream, buf: List[u8], ended: bool }
+private type EReader = { st: h2.Stream, buf: List[u8], ended: bool }
 
-fn next_env(inout r: EReader, dl: time.Deadline) -> Result[Option[List[u8]], def.Status] uses io, clock {
+private fn next_env(inout r: EReader, dl: time.Deadline) -> Result[Option[List[u8]], def.Status] uses io, clock {
     while true {
         if r.buf.len() >= 5 {
             let flags = r.buf[0]
@@ -231,7 +231,7 @@ fn next_env(inout r: EReader, dl: time.Deadline) -> Result[Option[List[u8]], def
     Ok(None)
 }
 
-fn split_method(path: List[u8]) -> (List[u8], List[u8]) {
+private fn split_method(path: List[u8]) -> (List[u8], List[u8]) {
     match bytes.rfind_byte(path, 47) {
         Some(i) => {
             if i > 1 { return (path.slice(1, i), path.slice(i + 1, path.len())) }
@@ -241,7 +241,7 @@ fn split_method(path: List[u8]) -> (List[u8], List[u8]) {
     (List.new(), List.new())
 }
 
-fn serve_h2_stream(services: List[def.Service], s: h2.Stream, head: List[http.Header]) uses io, clock {
+private fn serve_h2_stream(services: List[def.Service], s: h2.Stream, head: List[http.Header]) uses io, clock {
     let ct = http.find_s(head, "content-type").unwrap_or(List.new())
     let json_body = http.eq_s(http.media_type(ct), "application/connect+json")
     let (svc, m) = split_method(http.find_s(head, ":path").unwrap_or(List.new()))
@@ -344,7 +344,7 @@ fn serve_h2_stream(services: List[def.Service], s: h2.Stream, head: List[http.He
 
 /// A layer for `server.Config.h2_wrap`: Connect streams (`application/connect+json` / `+proto`) are served here, over HTTP/2, in all four
 /// kinds; every other stream goes on (put it after `grpc.middleware`, or around it).
-pub fn middleware(services: List[def.Service]) -> h2.Middleware uses io, clock {
+fn middleware(services: List[def.Service]) -> h2.Middleware uses io, clock {
     |next: h2.StreamHandler| -> h2.StreamHandler {
         |s: h2.Stream| -> () {
             let head = match s.headers(time.never()) {
@@ -363,7 +363,7 @@ pub fn middleware(services: List[def.Service]) -> h2.Middleware uses io, clock {
 
 /// A server-streaming call over HTTP/1.1 (or any HTTP version through the buffering adapter): one request envelope in the body, the
 /// response a chunked stream of envelopes ending with the end-stream envelope.
-fn h1_server_stream(services: List[def.Service], q: http.Request, ct: List[u8]) -> http.Response uses clock {
+private fn h1_server_stream(services: List[def.Service], q: http.Request, ct: List[u8]) -> http.Response uses clock {
     let json_body = http.eq_s(http.media_type(ct), "application/connect+json")
     let (svc, m) = split_method(q.path)
     let mut found: Option[def.Method] = None

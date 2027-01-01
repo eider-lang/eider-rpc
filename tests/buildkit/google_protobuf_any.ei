@@ -4,17 +4,17 @@ import std.serialization
 import proto
 
 @[derive(Serialize, Deserialize)]
-pub type Any = {
+type Any = {
     type_url: String,
     value: serialization.Bytes,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_any(reg: proto.Registry, x: Any) -> Result[List[u8], serialization.Error] { proto.encode(reg, "google.protobuf.Any", x) }
+fn encode_any(reg: proto.Registry, x: Any) -> Result[List[u8], serialization.Error] { proto.encode(reg, "google.protobuf.Any", x) }
 
-pub fn decode_any(reg: proto.Registry, b: List[u8]) -> Result[Any, serialization.Error] { proto.decode[Any](reg, "google.protobuf.Any", b) }
+fn decode_any(reg: proto.Registry, b: List[u8]) -> Result[Any, serialization.Error] { proto.decode[Any](reg, "google.protobuf.Any", b) }
 
-fn reg_any(inout r: proto.Registry) {
+private fn reg_any(inout r: proto.Registry) {
     let mut m = proto.message("google.protobuf.Any")
     m = m.field(1, "type_url", proto.STRING)
     m = m.field(2, "value", proto.BYTES)
@@ -22,11 +22,11 @@ fn reg_any(inout r: proto.Registry) {
 }
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
     reg_any(inout r)
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r

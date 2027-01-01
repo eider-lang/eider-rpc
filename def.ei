@@ -34,36 +34,36 @@ import rpc.jsonrpc
 
 // ---- status ----
 
-pub const OK: i32 = 0
-pub const CANCELLED: i32 = 1
-pub const UNKNOWN: i32 = 2
-pub const INVALID_ARGUMENT: i32 = 3
-pub const DEADLINE_EXCEEDED: i32 = 4
-pub const NOT_FOUND: i32 = 5
-pub const ALREADY_EXISTS: i32 = 6
-pub const PERMISSION_DENIED: i32 = 7
-pub const RESOURCE_EXHAUSTED: i32 = 8
-pub const FAILED_PRECONDITION: i32 = 9
-pub const ABORTED: i32 = 10
-pub const OUT_OF_RANGE: i32 = 11
-pub const UNIMPLEMENTED: i32 = 12
-pub const INTERNAL: i32 = 13
-pub const UNAVAILABLE: i32 = 14
-pub const DATA_LOSS: i32 = 15
-pub const UNAUTHENTICATED: i32 = 16
+const OK: i32 = 0
+const CANCELLED: i32 = 1
+const UNKNOWN: i32 = 2
+const INVALID_ARGUMENT: i32 = 3
+const DEADLINE_EXCEEDED: i32 = 4
+const NOT_FOUND: i32 = 5
+const ALREADY_EXISTS: i32 = 6
+const PERMISSION_DENIED: i32 = 7
+const RESOURCE_EXHAUSTED: i32 = 8
+const FAILED_PRECONDITION: i32 = 9
+const ABORTED: i32 = 10
+const OUT_OF_RANGE: i32 = 11
+const UNIMPLEMENTED: i32 = 12
+const INTERNAL: i32 = 13
+const UNAVAILABLE: i32 = 14
+const DATA_LOSS: i32 = 15
+const UNAUTHENTICATED: i32 = 16
 
 /// The result of a call: a gRPC status `code` (`OK` .. `UNAUTHENTICATED`), a message for people, and optional binary
 /// `details` (a serialized `google.rpc.Status`, sent as `grpc-status-details-bin`; empty: none).
-pub type Status = { code: i32, message: String, details: List[u8] }
+type Status = { code: i32, message: String, details: List[u8] }
 
-pub fn status(code: i32, message: str) -> Status { Status(code, String.from(message), List.new()) }
+fn status(code: i32, message: str) -> Status { Status(code, String.from(message), List.new()) }
 
-pub fn status_text(code: i32, message: String) -> Status { Status(code, message, List.new()) }
+fn status_text(code: i32, message: String) -> Status { Status(code, message, List.new()) }
 
-pub fn ok() -> Status { Status(0, String.from(""), List.new()) }
+fn ok() -> Status { Status(0, String.from(""), List.new()) }
 
 /// The name of a status code (`NOT_FOUND`).
-pub fn code_name(code: i32) -> String {
+fn code_name(code: i32) -> String {
     let names = List["OK", "CANCELLED", "UNKNOWN", "INVALID_ARGUMENT", "DEADLINE_EXCEEDED", "NOT_FOUND", "ALREADY_EXISTS", "PERMISSION_DENIED", "RESOURCE_EXHAUSTED", "FAILED_PRECONDITION", "ABORTED", "OUT_OF_RANGE", "UNIMPLEMENTED", "INTERNAL", "UNAVAILABLE", "DATA_LOSS", "UNAUTHENTICATED"]
     if code < 0 || code > 16 { return String.from("UNKNOWN") }
     String.from(names[code as usize])
@@ -81,14 +81,14 @@ impl Show for Status {
 
 // ---- the call's context ----
 
-type CtxOut = { header: List[http.Header], trailer: List[http.Header], compress: bool }
+private type CtxOut = { header: List[http.Header], trailer: List[http.Header], compress: bool }
 
 /// What a handler knows about the call and can say about it. `metadata` is the request's (lowercase keys; `-bin` keys
 /// hold the decoded bytes), `deadline` when the caller gave up (never: no timeout), `peer` the caller's address
 /// when the transport knows it.
-pub type Ctx = { method: String, metadata: List[http.Header], deadline: time.Deadline, peer: String, out: sync.Lock[CtxOut] }
+type Ctx = { method: String, metadata: List[http.Header], deadline: time.Deadline, peer: String, out: sync.Lock[CtxOut] }
 
-pub fn ctx(method: String, metadata: List[http.Header], deadline: time.Deadline, peer: String) -> Ctx {
+fn ctx(method: String, metadata: List[http.Header], deadline: time.Deadline, peer: String) -> Ctx {
     Ctx(method, metadata, deadline, peer, sync.lock(CtxOut(List.new(), List.new(), false)))
 }
 
@@ -124,16 +124,16 @@ impl Ctx {
 // ---- codecs ----
 
 /// How messages of type T go to and from bytes: protobuf (`enc`, `dec`) and JSON (`jenc`, `jdec`).
-pub type Codec[T] = {
+type Codec[T] = {
     enc: fn(T) -> Result[List[u8], String],
     dec: fn(List[u8]) -> Result[T, String],
     jenc: fn(T) -> Result[List[u8], String],
     jdec: fn(List[u8]) -> Result[T, String],
 }
 
-fn text_of(e: serialization.Error) -> String { String.from_bytes(serialization.error_text(e)).unwrap_or(String.from("a message error")) }
+private fn text_of(e: serialization.Error) -> String { String.from_bytes(serialization.error_text(e)).unwrap_or(String.from("a message error")) }
 
-fn replace_all(b: List[u8], what: List[u8], with_: List[u8]) -> List[u8] {
+private fn replace_all(b: List[u8], what: List[u8], with_: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()
     let mut i: usize = 0
     while i < b.len() {
@@ -154,14 +154,14 @@ fn replace_all(b: List[u8], what: List[u8], with_: List[u8]) -> List[u8] {
 
 /// JSON without the empty `unknown_fields` members of generated messages (they are protobuf bookkeeping, not part of the JSON form; an
 /// unquoted `"unknown_fields":""` cannot occur inside a JSON string, whose quotes are escaped).
-fn strip_unknown(b: List[u8]) -> List[u8] {
+private fn strip_unknown(b: List[u8]) -> List[u8] {
     let a = replace_all(b, ",\"unknown_fields\":\"\"".bytes(), List.new())
     let c = replace_all(a, "\"unknown_fields\":\"\",".bytes(), List.new())
     replace_all(c, "\"unknown_fields\":\"\"".bytes(), List.new())
 }
 
 /// The codec of generated message type T, named `msg` (`pkg.Message`) in `reg`.
-pub fn codec[T: serialization.Serialize + serialization.Deserialize](reg: proto.Registry, msg: str) -> Codec[T] {
+fn codec[T: serialization.Serialize + serialization.Deserialize](reg: proto.Registry, msg: str) -> Codec[T] {
     let name = String.from(msg)
     let n1 = name.copy()
     let n2 = name.copy()
@@ -195,13 +195,13 @@ pub fn codec[T: serialization.Serialize + serialization.Deserialize](reg: proto.
 // ---- messages in and out of a handler ----
 
 /// The request messages of a call, as bytes: `next()` gives the next one, `Ok(None)` at the end of the stream.
-pub type RawIn = { next: fn() -> Result[Option[List[u8]], Status] }
+type RawIn = { next: fn() -> Result[Option[List[u8]], Status] }
 
 /// Where a handler's response messages go, as bytes.
-pub type RawOut = { put: fn(List[u8]) -> Result[(), Status] }
+type RawOut = { put: fn(List[u8]) -> Result[(), Status] }
 
 /// The request messages of a streaming call as values of type Q.
-pub type In[Q] = { raw: RawIn, dec: fn(List[u8]) -> Result[Q, String] }
+type In[Q] = { raw: RawIn, dec: fn(List[u8]) -> Result[Q, String] }
 
 impl[Q] In[Q] {
     /// The next request message; `Ok(None)` when the caller has finished sending; `Err` when the call failed (cancelled,
@@ -222,7 +222,7 @@ impl[Q] In[Q] {
 }
 
 /// The response messages of a streaming call.
-pub type Out[R] = { raw: RawOut, enc: fn(R) -> Result[List[u8], String] }
+type Out[R] = { raw: RawOut, enc: fn(R) -> Result[List[u8], String] }
 
 impl[R] Out[R] {
     /// Sends a response message (the response head goes first, with the headers set so far).
@@ -241,14 +241,14 @@ impl[R] Out[R] {
 // ---- services ----
 
 /// 0 unary, 1 server-streaming, 2 client-streaming, 3 bidirectional.
-pub const UNARY: i32 = 0
-pub const SERVER_STREAM: i32 = 1
-pub const CLIENT_STREAM: i32 = 2
-pub const BIDI: i32 = 3
+const UNARY: i32 = 0
+const SERVER_STREAM: i32 = 1
+const CLIENT_STREAM: i32 = 2
+const BIDI: i32 = 3
 
 /// A method: `run` serves it over any streaming transport (gRPC); `proto` and `json` (unary methods only) take one
 /// request body and give one response body, for Connect and JSON-RPC.
-pub type Method = {
+type Method = {
     name: String,
     kind: i32,
     run: fn(Ctx, RawIn, RawOut) -> Result[(), Status],
@@ -258,9 +258,9 @@ pub type Method = {
 }
 
 /// A named service (`pkg.Greeter`) and its methods.
-pub type Service = { name: String, methods: List[Method] }
+type Service = { name: String, methods: List[Method] }
 
-pub fn service(name: str) -> Service { Service(String.from(name), List.new()) }
+fn service(name: str) -> Service { Service(String.from(name), List.new()) }
 
 impl Service {
     /// The method `name` (`SayHello`).
@@ -366,7 +366,7 @@ impl Service {
 
 // ---- the same service over JSON-RPC ----
 
-fn rpc_error(st: Status) -> jsonrpc.Error {
+private fn rpc_error(st: Status) -> jsonrpc.Error {
     jsonrpc.error_data(-32000 - (st.code as i64), st.message.bytes(), json.quote(code_name(st.code).bytes()))
 }
 
@@ -374,7 +374,7 @@ fn rpc_error(st: Status) -> jsonrpc.Error {
 /// `params` (an object) are the request record, the result is the response record, a `Status` is an error with code
 /// `-32000 - status code` (the range JSON-RPC keeps for servers) and the status name as its data. Streaming methods are
 /// not mounted.
-pub fn mount_jsonrpc(inout t: jsonrpc.Table, svc: Service) {
+fn mount_jsonrpc(inout t: jsonrpc.Table, svc: Service) {
     for m in svc.methods {
         match m.json {
             Some(f) => {

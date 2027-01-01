@@ -32,29 +32,29 @@ import std.profile
 import json
 import http
 
-pub const PARSE_ERROR: i64 = -32700
-pub const INVALID_REQUEST: i64 = -32600
-pub const METHOD_NOT_FOUND: i64 = -32601
-pub const INVALID_PARAMS: i64 = -32602
-pub const INTERNAL_ERROR: i64 = -32603
+const PARSE_ERROR: i64 = -32700
+const INVALID_REQUEST: i64 = -32600
+const METHOD_NOT_FOUND: i64 = -32601
+const INVALID_PARAMS: i64 = -32602
+const INTERNAL_ERROR: i64 = -32603
 
 /// An error object. `data` is JSON text (empty: none).
-pub type Error = { code: i64, message: List[u8], data: List[u8] }
+type Error = { code: i64, message: List[u8], data: List[u8] }
 
-pub fn error(code: i64, message: str) -> Error { Error(code, sys.lit(message), List.new()) }
+fn error(code: i64, message: str) -> Error { Error(code, sys.lit(message), List.new()) }
 
 /// An error with `data` (JSON text).
-pub fn error_data(code: i64, message: List[u8], data: List[u8]) -> Error { Error(code, message, data) }
+fn error_data(code: i64, message: List[u8], data: List[u8]) -> Error { Error(code, message, data) }
 
-pub fn invalid_params(why: List[u8]) -> Error { Error(INVALID_PARAMS, sys.lit("Invalid params"), json.quote(why)) }
+fn invalid_params(why: List[u8]) -> Error { Error(INVALID_PARAMS, sys.lit("Invalid params"), json.quote(why)) }
 
 // ---- parameters
 
 /// A call's parameters: `node` in `doc` is an array or an object (`present` false: the call
 /// had none).
-pub type Params = { doc: json.Doc, node: u32, present: bool }
+type Params = { doc: json.Doc, node: u32, present: bool }
 
-fn missing(i: u32, name: str) -> Error {
+private fn missing(i: u32, name: str) -> Error {
     let mut m = sys.lit("missing parameter ")
     bytes.append(inout m, sys.lit(name))
     bytes.append(inout m, sys.lit(" (position "))
@@ -63,7 +63,7 @@ fn missing(i: u32, name: str) -> Error {
     invalid_params(m)
 }
 
-fn wrong(name: str, what: str) -> Error {
+private fn wrong(name: str, what: str) -> Error {
     let mut m = sys.lit("parameter ")
     bytes.append(inout m, sys.lit(name))
     bytes.append(inout m, sys.lit(" must be "))
@@ -124,14 +124,14 @@ impl Params {
 
 // ---- results as JSON text
 
-pub fn int(v: i64) -> List[u8] { bytes.from_i64(v) }
-pub fn string(v: List[u8]) -> List[u8] { json.quote(v) }
-pub fn boolean(v: bool) -> List[u8] { if v { sys.lit("true") } else { sys.lit("false") } }
+fn int(v: i64) -> List[u8] { bytes.from_i64(v) }
+fn string(v: List[u8]) -> List[u8] { json.quote(v) }
+fn boolean(v: bool) -> List[u8] { if v { sys.lit("true") } else { sys.lit("false") } }
 /// JSON `null` (a result for methods that return nothing).
-pub fn nothing() -> List[u8] { sys.lit("null") }
+fn nothing() -> List[u8] { sys.lit("null") }
 
 /// An array of JSON texts.
-pub fn array(items: List[List[u8]]) -> List[u8] {
+fn array(items: List[List[u8]]) -> List[u8] {
     let mut out = sys.lit("[")
     bytes.append(inout out, bytes.join(items, sys.lit(",")))
     out.push(93)
@@ -139,7 +139,7 @@ pub fn array(items: List[List[u8]]) -> List[u8] {
 }
 
 /// An object from keys and JSON texts (the shorter list decides).
-pub fn object(keys: List[List[u8]], vals: List[List[u8]]) -> List[u8] {
+fn object(keys: List[List[u8]], vals: List[List[u8]]) -> List[u8] {
     let mut out = sys.lit(r"{")
     let n = if keys.len() < vals.len() { keys.len() } else { vals.len() }
     for i in 0..n {
@@ -155,19 +155,19 @@ pub fn object(keys: List[List[u8]], vals: List[List[u8]]) -> List[u8] {
 // ---- the dispatch table
 
 /// A method: its parameters to its result as JSON text, or an error.
-pub type Method = fn(Params) -> Result[List[u8], Error]
+type Method = fn(Params) -> Result[List[u8], Error]
 
-pub type Table = {
+type Table = {
     names: Map[List[u8], usize],
     methods: List[Method],
     max_batch: usize,
 }
 
-pub fn table() -> Table { Table(Map.new(), List.new(), 100) }
+fn table() -> Table { Table(Map.new(), List.new(), 100) }
 
 /// A method from a decoder for its parameters, an encoder for its result and the typed
 /// function between them.
-pub fn typed[P, R](decode: fn(Params) -> Result[P, Error], encode: fn(R) -> List[u8], f: fn(P) -> Result[R, Error]) -> Method {
+fn typed[P, R](decode: fn(Params) -> Result[P, Error], encode: fn(R) -> List[u8], f: fn(P) -> Result[R, Error]) -> Method {
     |p: Params| -> Result[List[u8], Error] {
         let args = decode(p)?
         let r = f(args)?
@@ -285,7 +285,7 @@ impl Table {
     }
 }
 
-fn error_reply(id_text: List[u8], e: Error) -> List[u8] {
+private fn error_reply(id_text: List[u8], e: Error) -> List[u8] {
     let mut out = sys.lit("{{\"jsonrpc\":\"2.0\",\"error\":{{\"code\":")
     bytes.append(inout out, bytes.from_i64(e.code))
     bytes.append(inout out, sys.lit(",\"message\":"))
@@ -301,7 +301,7 @@ fn error_reply(id_text: List[u8], e: Error) -> List[u8] {
 }
 
 /// The table as an HTTP handler (see the module comment).
-pub fn handler(t: Table) -> http.Handler {
+fn handler(t: Table) -> http.Handler {
     |req: http.Request| -> http.Response {
         if !bytes.eq(req.method, sys.lit("POST")) {
             let mut r = http.error_response(405)

@@ -7,7 +7,7 @@ import rpc.grpc
 import rpc.tests.buildkit.github_com_moby_buildkit_api_services_control_control as pb
 
 /// The functions that implement Control (`moby.buildkit.v1.Control`).
-pub type ControlHandlers = {
+type ControlHandlers = {
     disk_usage: fn(def.Ctx, pb.DiskUsageRequest) -> Result[pb.DiskUsageResponse, def.Status],
     prune: fn(def.Ctx, pb.PruneRequest, def.Out[pb.UsageRecord]) -> Result[(), def.Status],
     solve: fn(def.Ctx, pb.SolveRequest) -> Result[pb.SolveResponse, def.Status],
@@ -20,7 +20,7 @@ pub type ControlHandlers = {
 }
 
 /// Control as a service for `grpc.handler`, `grpc.middleware`, `connect.handler`, `def.mount_jsonrpc`.
-pub fn control_service(reg: proto.Registry, h: ControlHandlers) -> def.Service uses clock {
+fn control_service(reg: proto.Registry, h: ControlHandlers) -> def.Service uses clock {
     def.service("moby.buildkit.v1.Control")
         .unary("DiskUsage", def.codec[pb.DiskUsageRequest](reg, "moby.buildkit.v1.DiskUsageRequest"), def.codec[pb.DiskUsageResponse](reg, "moby.buildkit.v1.DiskUsageResponse"), h.disk_usage)
         .server_stream("Prune", def.codec[pb.PruneRequest](reg, "moby.buildkit.v1.PruneRequest"), def.codec[pb.UsageRecord](reg, "moby.buildkit.v1.UsageRecord"), h.prune)
@@ -34,9 +34,9 @@ pub fn control_service(reg: proto.Registry, h: ControlHandlers) -> def.Service u
 }
 
 /// A client of Control over a channel.
-pub type ControlClient = { ch: grpc.Channel, reg: proto.Registry }
+type ControlClient = { ch: grpc.Channel, reg: proto.Registry }
 
-pub fn control_client(ch: grpc.Channel, reg: proto.Registry) -> ControlClient { ControlClient(ch, reg) }
+fn control_client(ch: grpc.Channel, reg: proto.Registry) -> ControlClient { ControlClient(ch, reg) }
 
 impl ControlClient {
     fn disk_usage(self, req: pb.DiskUsageRequest, o: grpc.CallOpts) -> Result[pb.DiskUsageResponse, def.Status] uses io, clock {

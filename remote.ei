@@ -18,15 +18,15 @@ import rpc.jsonrpc
 import rpc.service
 
 /// -32000: the call did not get an answer (no connection, deadline, HTTP error).
-pub const TRANSPORT_ERROR: i64 = -32000
+const TRANSPORT_ERROR: i64 = -32000
 
 /// A service at `target` (`/rpc`) of the server at `addr`: each call is one request on a
 /// connection of its own, so a `Remote` is a plain value that any number of threads may call.
-pub type Remote = { addr: net.Addr, target: List[u8], timeout_ms: i64 }
+type Remote = { addr: net.Addr, target: List[u8], timeout_ms: i64 }
 
-pub fn new(addr: net.Addr, target: str) -> Remote { Remote(addr, sys.lit(target), 5000) }
+fn new(addr: net.Addr, target: str) -> Remote { Remote(addr, sys.lit(target), 5000) }
 
-fn transport(msg: String) -> jsonrpc.Error {
+private fn transport(msg: String) -> jsonrpc.Error {
     jsonrpc.error_data(TRANSPORT_ERROR, sys.lit("Transport error"), json.quote(msg.bytes()))
 }
 

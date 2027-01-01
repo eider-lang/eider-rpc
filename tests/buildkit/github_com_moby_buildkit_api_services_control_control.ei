@@ -9,7 +9,7 @@ import rpc.tests.buildkit.google_protobuf_timestamp
 import rpc.tests.buildkit.google_rpc_status
 
 @[derive(Serialize, Deserialize)]
-pub type PruneRequest = {
+type PruneRequest = {
     filter: List[String],
     all: bool,
     keep_duration: i64,
@@ -19,11 +19,11 @@ pub type PruneRequest = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_prune_request(reg: proto.Registry, x: PruneRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.PruneRequest", x) }
+fn encode_prune_request(reg: proto.Registry, x: PruneRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.PruneRequest", x) }
 
-pub fn decode_prune_request(reg: proto.Registry, b: List[u8]) -> Result[PruneRequest, serialization.Error] { proto.decode[PruneRequest](reg, "moby.buildkit.v1.PruneRequest", b) }
+fn decode_prune_request(reg: proto.Registry, b: List[u8]) -> Result[PruneRequest, serialization.Error] { proto.decode[PruneRequest](reg, "moby.buildkit.v1.PruneRequest", b) }
 
-fn reg_prune_request(inout r: proto.Registry) {
+private fn reg_prune_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.PruneRequest")
     m = m.repeated(1, "filter", proto.STRING)
     m = m.field(2, "all", proto.BOOL)
@@ -35,17 +35,17 @@ fn reg_prune_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type DiskUsageRequest = {
+type DiskUsageRequest = {
     filter: List[String],
     age_limit: i64,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_disk_usage_request(reg: proto.Registry, x: DiskUsageRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.DiskUsageRequest", x) }
+fn encode_disk_usage_request(reg: proto.Registry, x: DiskUsageRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.DiskUsageRequest", x) }
 
-pub fn decode_disk_usage_request(reg: proto.Registry, b: List[u8]) -> Result[DiskUsageRequest, serialization.Error] { proto.decode[DiskUsageRequest](reg, "moby.buildkit.v1.DiskUsageRequest", b) }
+fn decode_disk_usage_request(reg: proto.Registry, b: List[u8]) -> Result[DiskUsageRequest, serialization.Error] { proto.decode[DiskUsageRequest](reg, "moby.buildkit.v1.DiskUsageRequest", b) }
 
-fn reg_disk_usage_request(inout r: proto.Registry) {
+private fn reg_disk_usage_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.DiskUsageRequest")
     m = m.repeated(1, "filter", proto.STRING)
     m = m.field(2, "age_limit", proto.INT64)
@@ -53,23 +53,23 @@ fn reg_disk_usage_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type DiskUsageResponse = {
+type DiskUsageResponse = {
     record: List[UsageRecord],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_disk_usage_response(reg: proto.Registry, x: DiskUsageResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.DiskUsageResponse", x) }
+fn encode_disk_usage_response(reg: proto.Registry, x: DiskUsageResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.DiskUsageResponse", x) }
 
-pub fn decode_disk_usage_response(reg: proto.Registry, b: List[u8]) -> Result[DiskUsageResponse, serialization.Error] { proto.decode[DiskUsageResponse](reg, "moby.buildkit.v1.DiskUsageResponse", b) }
+fn decode_disk_usage_response(reg: proto.Registry, b: List[u8]) -> Result[DiskUsageResponse, serialization.Error] { proto.decode[DiskUsageResponse](reg, "moby.buildkit.v1.DiskUsageResponse", b) }
 
-fn reg_disk_usage_response(inout r: proto.Registry) {
+private fn reg_disk_usage_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.DiskUsageResponse")
     m = m.repeated_message(1, "record", "moby.buildkit.v1.UsageRecord")
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type UsageRecord = {
+type UsageRecord = {
     id: String,
     mutable: bool,
     in_use: bool,
@@ -85,11 +85,11 @@ pub type UsageRecord = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_usage_record(reg: proto.Registry, x: UsageRecord) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.UsageRecord", x) }
+fn encode_usage_record(reg: proto.Registry, x: UsageRecord) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.UsageRecord", x) }
 
-pub fn decode_usage_record(reg: proto.Registry, b: List[u8]) -> Result[UsageRecord, serialization.Error] { proto.decode[UsageRecord](reg, "moby.buildkit.v1.UsageRecord", b) }
+fn decode_usage_record(reg: proto.Registry, b: List[u8]) -> Result[UsageRecord, serialization.Error] { proto.decode[UsageRecord](reg, "moby.buildkit.v1.UsageRecord", b) }
 
-fn reg_usage_record(inout r: proto.Registry) {
+private fn reg_usage_record(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.UsageRecord")
     m = m.field(1, "id", proto.STRING)
     m = m.field(2, "mutable", proto.BOOL)
@@ -107,7 +107,7 @@ fn reg_usage_record(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type SolveRequest = {
+type SolveRequest = {
     ref_: String,
     definition: Option[github_com_moby_buildkit_solver_pb_ops.Definition],
     exporter_deprecated: String,
@@ -128,11 +128,11 @@ pub type SolveRequest = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_solve_request(reg: proto.Registry, x: SolveRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.SolveRequest", x) }
+fn encode_solve_request(reg: proto.Registry, x: SolveRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.SolveRequest", x) }
 
-pub fn decode_solve_request(reg: proto.Registry, b: List[u8]) -> Result[SolveRequest, serialization.Error] { proto.decode[SolveRequest](reg, "moby.buildkit.v1.SolveRequest", b) }
+fn decode_solve_request(reg: proto.Registry, b: List[u8]) -> Result[SolveRequest, serialization.Error] { proto.decode[SolveRequest](reg, "moby.buildkit.v1.SolveRequest", b) }
 
-fn reg_solve_request(inout r: proto.Registry) {
+private fn reg_solve_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.SolveRequest")
     m = m.field(1, "ref_", proto.STRING)
     m = m.message_field(2, "definition", "pb.Definition")
@@ -155,7 +155,7 @@ fn reg_solve_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type CacheOptions = {
+type CacheOptions = {
     export_ref_deprecated: String,
     import_refs_deprecated: List[String],
     export_attrs_deprecated: Map[String, String],
@@ -164,11 +164,11 @@ pub type CacheOptions = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_cache_options(reg: proto.Registry, x: CacheOptions) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.CacheOptions", x) }
+fn encode_cache_options(reg: proto.Registry, x: CacheOptions) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.CacheOptions", x) }
 
-pub fn decode_cache_options(reg: proto.Registry, b: List[u8]) -> Result[CacheOptions, serialization.Error] { proto.decode[CacheOptions](reg, "moby.buildkit.v1.CacheOptions", b) }
+fn decode_cache_options(reg: proto.Registry, b: List[u8]) -> Result[CacheOptions, serialization.Error] { proto.decode[CacheOptions](reg, "moby.buildkit.v1.CacheOptions", b) }
 
-fn reg_cache_options(inout r: proto.Registry) {
+private fn reg_cache_options(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.CacheOptions")
     m = m.field(1, "export_ref_deprecated", proto.STRING)
     m = m.repeated(2, "import_refs_deprecated", proto.STRING)
@@ -179,17 +179,17 @@ fn reg_cache_options(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type CacheOptionsEntry = {
+type CacheOptionsEntry = {
     type_: String,
     attrs: Map[String, String],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_cache_options_entry(reg: proto.Registry, x: CacheOptionsEntry) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.CacheOptionsEntry", x) }
+fn encode_cache_options_entry(reg: proto.Registry, x: CacheOptionsEntry) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.CacheOptionsEntry", x) }
 
-pub fn decode_cache_options_entry(reg: proto.Registry, b: List[u8]) -> Result[CacheOptionsEntry, serialization.Error] { proto.decode[CacheOptionsEntry](reg, "moby.buildkit.v1.CacheOptionsEntry", b) }
+fn decode_cache_options_entry(reg: proto.Registry, b: List[u8]) -> Result[CacheOptionsEntry, serialization.Error] { proto.decode[CacheOptionsEntry](reg, "moby.buildkit.v1.CacheOptionsEntry", b) }
 
-fn reg_cache_options_entry(inout r: proto.Registry) {
+private fn reg_cache_options_entry(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.CacheOptionsEntry")
     m = m.field(1, "type_", proto.STRING)
     m = m.map(2, "attrs", proto.STRING, proto.STRING, "")
@@ -197,39 +197,39 @@ fn reg_cache_options_entry(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type SolveResponse = {
+type SolveResponse = {
     exporter_response: Map[String, String],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_solve_response(reg: proto.Registry, x: SolveResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.SolveResponse", x) }
+fn encode_solve_response(reg: proto.Registry, x: SolveResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.SolveResponse", x) }
 
-pub fn decode_solve_response(reg: proto.Registry, b: List[u8]) -> Result[SolveResponse, serialization.Error] { proto.decode[SolveResponse](reg, "moby.buildkit.v1.SolveResponse", b) }
+fn decode_solve_response(reg: proto.Registry, b: List[u8]) -> Result[SolveResponse, serialization.Error] { proto.decode[SolveResponse](reg, "moby.buildkit.v1.SolveResponse", b) }
 
-fn reg_solve_response(inout r: proto.Registry) {
+private fn reg_solve_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.SolveResponse")
     m = m.map(1, "exporter_response", proto.STRING, proto.STRING, "")
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type StatusRequest = {
+type StatusRequest = {
     ref_: String,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_status_request(reg: proto.Registry, x: StatusRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.StatusRequest", x) }
+fn encode_status_request(reg: proto.Registry, x: StatusRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.StatusRequest", x) }
 
-pub fn decode_status_request(reg: proto.Registry, b: List[u8]) -> Result[StatusRequest, serialization.Error] { proto.decode[StatusRequest](reg, "moby.buildkit.v1.StatusRequest", b) }
+fn decode_status_request(reg: proto.Registry, b: List[u8]) -> Result[StatusRequest, serialization.Error] { proto.decode[StatusRequest](reg, "moby.buildkit.v1.StatusRequest", b) }
 
-fn reg_status_request(inout r: proto.Registry) {
+private fn reg_status_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.StatusRequest")
     m = m.field(1, "ref_", proto.STRING)
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type StatusResponse = {
+type StatusResponse = {
     vertexes: List[Vertex],
     statuses: List[VertexStatus],
     logs: List[VertexLog],
@@ -237,11 +237,11 @@ pub type StatusResponse = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_status_response(reg: proto.Registry, x: StatusResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.StatusResponse", x) }
+fn encode_status_response(reg: proto.Registry, x: StatusResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.StatusResponse", x) }
 
-pub fn decode_status_response(reg: proto.Registry, b: List[u8]) -> Result[StatusResponse, serialization.Error] { proto.decode[StatusResponse](reg, "moby.buildkit.v1.StatusResponse", b) }
+fn decode_status_response(reg: proto.Registry, b: List[u8]) -> Result[StatusResponse, serialization.Error] { proto.decode[StatusResponse](reg, "moby.buildkit.v1.StatusResponse", b) }
 
-fn reg_status_response(inout r: proto.Registry) {
+private fn reg_status_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.StatusResponse")
     m = m.repeated_message(1, "vertexes", "moby.buildkit.v1.Vertex")
     m = m.repeated_message(2, "statuses", "moby.buildkit.v1.VertexStatus")
@@ -251,7 +251,7 @@ fn reg_status_response(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type Vertex = {
+type Vertex = {
     digest: String,
     inputs: List[String],
     name: String,
@@ -263,11 +263,11 @@ pub type Vertex = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_vertex(reg: proto.Registry, x: Vertex) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.Vertex", x) }
+fn encode_vertex(reg: proto.Registry, x: Vertex) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.Vertex", x) }
 
-pub fn decode_vertex(reg: proto.Registry, b: List[u8]) -> Result[Vertex, serialization.Error] { proto.decode[Vertex](reg, "moby.buildkit.v1.Vertex", b) }
+fn decode_vertex(reg: proto.Registry, b: List[u8]) -> Result[Vertex, serialization.Error] { proto.decode[Vertex](reg, "moby.buildkit.v1.Vertex", b) }
 
-fn reg_vertex(inout r: proto.Registry) {
+private fn reg_vertex(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.Vertex")
     m = m.field(1, "digest", proto.STRING)
     m = m.repeated(2, "inputs", proto.STRING)
@@ -281,7 +281,7 @@ fn reg_vertex(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type VertexStatus = {
+type VertexStatus = {
     id: String,
     vertex: String,
     name: String,
@@ -293,11 +293,11 @@ pub type VertexStatus = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_vertex_status(reg: proto.Registry, x: VertexStatus) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.VertexStatus", x) }
+fn encode_vertex_status(reg: proto.Registry, x: VertexStatus) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.VertexStatus", x) }
 
-pub fn decode_vertex_status(reg: proto.Registry, b: List[u8]) -> Result[VertexStatus, serialization.Error] { proto.decode[VertexStatus](reg, "moby.buildkit.v1.VertexStatus", b) }
+fn decode_vertex_status(reg: proto.Registry, b: List[u8]) -> Result[VertexStatus, serialization.Error] { proto.decode[VertexStatus](reg, "moby.buildkit.v1.VertexStatus", b) }
 
-fn reg_vertex_status(inout r: proto.Registry) {
+private fn reg_vertex_status(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.VertexStatus")
     m = m.field(1, "id", proto.STRING)
     m = m.field(2, "vertex", proto.STRING)
@@ -311,7 +311,7 @@ fn reg_vertex_status(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type VertexLog = {
+type VertexLog = {
     vertex: String,
     timestamp: Option[google_protobuf_timestamp.Timestamp],
     stream: i64,
@@ -319,11 +319,11 @@ pub type VertexLog = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_vertex_log(reg: proto.Registry, x: VertexLog) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.VertexLog", x) }
+fn encode_vertex_log(reg: proto.Registry, x: VertexLog) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.VertexLog", x) }
 
-pub fn decode_vertex_log(reg: proto.Registry, b: List[u8]) -> Result[VertexLog, serialization.Error] { proto.decode[VertexLog](reg, "moby.buildkit.v1.VertexLog", b) }
+fn decode_vertex_log(reg: proto.Registry, b: List[u8]) -> Result[VertexLog, serialization.Error] { proto.decode[VertexLog](reg, "moby.buildkit.v1.VertexLog", b) }
 
-fn reg_vertex_log(inout r: proto.Registry) {
+private fn reg_vertex_log(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.VertexLog")
     m = m.field(1, "vertex", proto.STRING)
     m = m.message_field(2, "timestamp", "google.protobuf.Timestamp")
@@ -333,7 +333,7 @@ fn reg_vertex_log(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type VertexWarning = {
+type VertexWarning = {
     vertex: String,
     level: i64,
     short: serialization.Bytes,
@@ -344,11 +344,11 @@ pub type VertexWarning = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_vertex_warning(reg: proto.Registry, x: VertexWarning) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.VertexWarning", x) }
+fn encode_vertex_warning(reg: proto.Registry, x: VertexWarning) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.VertexWarning", x) }
 
-pub fn decode_vertex_warning(reg: proto.Registry, b: List[u8]) -> Result[VertexWarning, serialization.Error] { proto.decode[VertexWarning](reg, "moby.buildkit.v1.VertexWarning", b) }
+fn decode_vertex_warning(reg: proto.Registry, b: List[u8]) -> Result[VertexWarning, serialization.Error] { proto.decode[VertexWarning](reg, "moby.buildkit.v1.VertexWarning", b) }
 
-fn reg_vertex_warning(inout r: proto.Registry) {
+private fn reg_vertex_warning(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.VertexWarning")
     m = m.field(1, "vertex", proto.STRING)
     m = m.field(2, "level", proto.INT64)
@@ -361,85 +361,85 @@ fn reg_vertex_warning(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type BytesMessage = {
+type BytesMessage = {
     data: serialization.Bytes,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_bytes_message(reg: proto.Registry, x: BytesMessage) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BytesMessage", x) }
+fn encode_bytes_message(reg: proto.Registry, x: BytesMessage) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BytesMessage", x) }
 
-pub fn decode_bytes_message(reg: proto.Registry, b: List[u8]) -> Result[BytesMessage, serialization.Error] { proto.decode[BytesMessage](reg, "moby.buildkit.v1.BytesMessage", b) }
+fn decode_bytes_message(reg: proto.Registry, b: List[u8]) -> Result[BytesMessage, serialization.Error] { proto.decode[BytesMessage](reg, "moby.buildkit.v1.BytesMessage", b) }
 
-fn reg_bytes_message(inout r: proto.Registry) {
+private fn reg_bytes_message(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.BytesMessage")
     m = m.field(1, "data", proto.BYTES)
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type ListWorkersRequest = {
+type ListWorkersRequest = {
     filter: List[String],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_list_workers_request(reg: proto.Registry, x: ListWorkersRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.ListWorkersRequest", x) }
+fn encode_list_workers_request(reg: proto.Registry, x: ListWorkersRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.ListWorkersRequest", x) }
 
-pub fn decode_list_workers_request(reg: proto.Registry, b: List[u8]) -> Result[ListWorkersRequest, serialization.Error] { proto.decode[ListWorkersRequest](reg, "moby.buildkit.v1.ListWorkersRequest", b) }
+fn decode_list_workers_request(reg: proto.Registry, b: List[u8]) -> Result[ListWorkersRequest, serialization.Error] { proto.decode[ListWorkersRequest](reg, "moby.buildkit.v1.ListWorkersRequest", b) }
 
-fn reg_list_workers_request(inout r: proto.Registry) {
+private fn reg_list_workers_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.ListWorkersRequest")
     m = m.repeated(1, "filter", proto.STRING)
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type ListWorkersResponse = {
+type ListWorkersResponse = {
     record: List[github_com_moby_buildkit_api_types_worker.WorkerRecord],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_list_workers_response(reg: proto.Registry, x: ListWorkersResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.ListWorkersResponse", x) }
+fn encode_list_workers_response(reg: proto.Registry, x: ListWorkersResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.ListWorkersResponse", x) }
 
-pub fn decode_list_workers_response(reg: proto.Registry, b: List[u8]) -> Result[ListWorkersResponse, serialization.Error] { proto.decode[ListWorkersResponse](reg, "moby.buildkit.v1.ListWorkersResponse", b) }
+fn decode_list_workers_response(reg: proto.Registry, b: List[u8]) -> Result[ListWorkersResponse, serialization.Error] { proto.decode[ListWorkersResponse](reg, "moby.buildkit.v1.ListWorkersResponse", b) }
 
-fn reg_list_workers_response(inout r: proto.Registry) {
+private fn reg_list_workers_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.ListWorkersResponse")
     m = m.repeated_message(1, "record", "moby.buildkit.v1.types.WorkerRecord")
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type InfoRequest = {
+type InfoRequest = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_info_request(reg: proto.Registry, x: InfoRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.InfoRequest", x) }
+fn encode_info_request(reg: proto.Registry, x: InfoRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.InfoRequest", x) }
 
-pub fn decode_info_request(reg: proto.Registry, b: List[u8]) -> Result[InfoRequest, serialization.Error] { proto.decode[InfoRequest](reg, "moby.buildkit.v1.InfoRequest", b) }
+fn decode_info_request(reg: proto.Registry, b: List[u8]) -> Result[InfoRequest, serialization.Error] { proto.decode[InfoRequest](reg, "moby.buildkit.v1.InfoRequest", b) }
 
-fn reg_info_request(inout r: proto.Registry) {
+private fn reg_info_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.InfoRequest")
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type InfoResponse = {
+type InfoResponse = {
     buildkit_version: Option[github_com_moby_buildkit_api_types_worker.BuildkitVersion],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_info_response(reg: proto.Registry, x: InfoResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.InfoResponse", x) }
+fn encode_info_response(reg: proto.Registry, x: InfoResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.InfoResponse", x) }
 
-pub fn decode_info_response(reg: proto.Registry, b: List[u8]) -> Result[InfoResponse, serialization.Error] { proto.decode[InfoResponse](reg, "moby.buildkit.v1.InfoResponse", b) }
+fn decode_info_response(reg: proto.Registry, b: List[u8]) -> Result[InfoResponse, serialization.Error] { proto.decode[InfoResponse](reg, "moby.buildkit.v1.InfoResponse", b) }
 
-fn reg_info_response(inout r: proto.Registry) {
+private fn reg_info_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.InfoResponse")
     m = m.message_field(1, "buildkit_version", "moby.buildkit.v1.types.BuildkitVersion")
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type BuildHistoryRequest = {
+type BuildHistoryRequest = {
     active_only: bool,
     ref_: String,
     early_exit: bool,
@@ -448,11 +448,11 @@ pub type BuildHistoryRequest = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_build_history_request(reg: proto.Registry, x: BuildHistoryRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BuildHistoryRequest", x) }
+fn encode_build_history_request(reg: proto.Registry, x: BuildHistoryRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BuildHistoryRequest", x) }
 
-pub fn decode_build_history_request(reg: proto.Registry, b: List[u8]) -> Result[BuildHistoryRequest, serialization.Error] { proto.decode[BuildHistoryRequest](reg, "moby.buildkit.v1.BuildHistoryRequest", b) }
+fn decode_build_history_request(reg: proto.Registry, b: List[u8]) -> Result[BuildHistoryRequest, serialization.Error] { proto.decode[BuildHistoryRequest](reg, "moby.buildkit.v1.BuildHistoryRequest", b) }
 
-fn reg_build_history_request(inout r: proto.Registry) {
+private fn reg_build_history_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.BuildHistoryRequest")
     m = m.field(1, "active_only", proto.BOOL)
     m = m.field(2, "ref_", proto.STRING)
@@ -463,17 +463,17 @@ fn reg_build_history_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type BuildHistoryEvent = {
+type BuildHistoryEvent = {
     type_: i32,
     record: Option[BuildHistoryRecord],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_build_history_event(reg: proto.Registry, x: BuildHistoryEvent) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BuildHistoryEvent", x) }
+fn encode_build_history_event(reg: proto.Registry, x: BuildHistoryEvent) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BuildHistoryEvent", x) }
 
-pub fn decode_build_history_event(reg: proto.Registry, b: List[u8]) -> Result[BuildHistoryEvent, serialization.Error] { proto.decode[BuildHistoryEvent](reg, "moby.buildkit.v1.BuildHistoryEvent", b) }
+fn decode_build_history_event(reg: proto.Registry, b: List[u8]) -> Result[BuildHistoryEvent, serialization.Error] { proto.decode[BuildHistoryEvent](reg, "moby.buildkit.v1.BuildHistoryEvent", b) }
 
-fn reg_build_history_event(inout r: proto.Registry) {
+private fn reg_build_history_event(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.BuildHistoryEvent")
     m = m.field(1, "type_", proto.ENUM)
     m = m.message_field(2, "record", "moby.buildkit.v1.BuildHistoryRecord")
@@ -481,7 +481,7 @@ fn reg_build_history_event(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type BuildHistoryRecord = {
+type BuildHistoryRecord = {
     ref_: String,
     frontend: String,
     frontend_attrs: Map[String, String],
@@ -504,11 +504,11 @@ pub type BuildHistoryRecord = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_build_history_record(reg: proto.Registry, x: BuildHistoryRecord) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BuildHistoryRecord", x) }
+fn encode_build_history_record(reg: proto.Registry, x: BuildHistoryRecord) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BuildHistoryRecord", x) }
 
-pub fn decode_build_history_record(reg: proto.Registry, b: List[u8]) -> Result[BuildHistoryRecord, serialization.Error] { proto.decode[BuildHistoryRecord](reg, "moby.buildkit.v1.BuildHistoryRecord", b) }
+fn decode_build_history_record(reg: proto.Registry, b: List[u8]) -> Result[BuildHistoryRecord, serialization.Error] { proto.decode[BuildHistoryRecord](reg, "moby.buildkit.v1.BuildHistoryRecord", b) }
 
-fn reg_build_history_record(inout r: proto.Registry) {
+private fn reg_build_history_record(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.BuildHistoryRecord")
     m = m.field(1, "ref_", proto.STRING)
     m = m.field(2, "frontend", proto.STRING)
@@ -533,7 +533,7 @@ fn reg_build_history_record(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type UpdateBuildHistoryRequest = {
+type UpdateBuildHistoryRequest = {
     ref_: String,
     pinned: bool,
     delete: bool,
@@ -541,11 +541,11 @@ pub type UpdateBuildHistoryRequest = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_update_build_history_request(reg: proto.Registry, x: UpdateBuildHistoryRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.UpdateBuildHistoryRequest", x) }
+fn encode_update_build_history_request(reg: proto.Registry, x: UpdateBuildHistoryRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.UpdateBuildHistoryRequest", x) }
 
-pub fn decode_update_build_history_request(reg: proto.Registry, b: List[u8]) -> Result[UpdateBuildHistoryRequest, serialization.Error] { proto.decode[UpdateBuildHistoryRequest](reg, "moby.buildkit.v1.UpdateBuildHistoryRequest", b) }
+fn decode_update_build_history_request(reg: proto.Registry, b: List[u8]) -> Result[UpdateBuildHistoryRequest, serialization.Error] { proto.decode[UpdateBuildHistoryRequest](reg, "moby.buildkit.v1.UpdateBuildHistoryRequest", b) }
 
-fn reg_update_build_history_request(inout r: proto.Registry) {
+private fn reg_update_build_history_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.UpdateBuildHistoryRequest")
     m = m.field(1, "ref_", proto.STRING)
     m = m.field(2, "pinned", proto.BOOL)
@@ -555,21 +555,21 @@ fn reg_update_build_history_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type UpdateBuildHistoryResponse = {
+type UpdateBuildHistoryResponse = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_update_build_history_response(reg: proto.Registry, x: UpdateBuildHistoryResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.UpdateBuildHistoryResponse", x) }
+fn encode_update_build_history_response(reg: proto.Registry, x: UpdateBuildHistoryResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.UpdateBuildHistoryResponse", x) }
 
-pub fn decode_update_build_history_response(reg: proto.Registry, b: List[u8]) -> Result[UpdateBuildHistoryResponse, serialization.Error] { proto.decode[UpdateBuildHistoryResponse](reg, "moby.buildkit.v1.UpdateBuildHistoryResponse", b) }
+fn decode_update_build_history_response(reg: proto.Registry, b: List[u8]) -> Result[UpdateBuildHistoryResponse, serialization.Error] { proto.decode[UpdateBuildHistoryResponse](reg, "moby.buildkit.v1.UpdateBuildHistoryResponse", b) }
 
-fn reg_update_build_history_response(inout r: proto.Registry) {
+private fn reg_update_build_history_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.UpdateBuildHistoryResponse")
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type Descriptor = {
+type Descriptor = {
     media_type: String,
     digest: String,
     size: i64,
@@ -577,11 +577,11 @@ pub type Descriptor = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_descriptor(reg: proto.Registry, x: Descriptor) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.Descriptor", x) }
+fn encode_descriptor(reg: proto.Registry, x: Descriptor) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.Descriptor", x) }
 
-pub fn decode_descriptor(reg: proto.Registry, b: List[u8]) -> Result[Descriptor, serialization.Error] { proto.decode[Descriptor](reg, "moby.buildkit.v1.Descriptor", b) }
+fn decode_descriptor(reg: proto.Registry, b: List[u8]) -> Result[Descriptor, serialization.Error] { proto.decode[Descriptor](reg, "moby.buildkit.v1.Descriptor", b) }
 
-fn reg_descriptor(inout r: proto.Registry) {
+private fn reg_descriptor(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.Descriptor")
     m = m.field(1, "media_type", proto.STRING)
     m = m.field(2, "digest", proto.STRING)
@@ -591,18 +591,18 @@ fn reg_descriptor(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type BuildResultInfo = {
+type BuildResultInfo = {
     result_deprecated: Option[Descriptor],
     attestations: List[Descriptor],
     results: Map[String, Descriptor],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_build_result_info(reg: proto.Registry, x: BuildResultInfo) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BuildResultInfo", x) }
+fn encode_build_result_info(reg: proto.Registry, x: BuildResultInfo) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.BuildResultInfo", x) }
 
-pub fn decode_build_result_info(reg: proto.Registry, b: List[u8]) -> Result[BuildResultInfo, serialization.Error] { proto.decode[BuildResultInfo](reg, "moby.buildkit.v1.BuildResultInfo", b) }
+fn decode_build_result_info(reg: proto.Registry, b: List[u8]) -> Result[BuildResultInfo, serialization.Error] { proto.decode[BuildResultInfo](reg, "moby.buildkit.v1.BuildResultInfo", b) }
 
-fn reg_build_result_info(inout r: proto.Registry) {
+private fn reg_build_result_info(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.BuildResultInfo")
     m = m.message_field(1, "result_deprecated", "moby.buildkit.v1.Descriptor")
     m = m.repeated_message(2, "attestations", "moby.buildkit.v1.Descriptor")
@@ -611,26 +611,26 @@ fn reg_build_result_info(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type Exporter = {
+type Exporter = {
     type_: String,
     attrs: Map[String, String],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_exporter(reg: proto.Registry, x: Exporter) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.Exporter", x) }
+fn encode_exporter(reg: proto.Registry, x: Exporter) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.Exporter", x) }
 
-pub fn decode_exporter(reg: proto.Registry, b: List[u8]) -> Result[Exporter, serialization.Error] { proto.decode[Exporter](reg, "moby.buildkit.v1.Exporter", b) }
+fn decode_exporter(reg: proto.Registry, b: List[u8]) -> Result[Exporter, serialization.Error] { proto.decode[Exporter](reg, "moby.buildkit.v1.Exporter", b) }
 
-fn reg_exporter(inout r: proto.Registry) {
+private fn reg_exporter(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.Exporter")
     m = m.field(1, "type_", proto.STRING)
     m = m.map(2, "attrs", proto.STRING, proto.STRING, "")
     r.add(m)
 }
 
-pub type BuildHistoryEventType = | STARTED | COMPLETE | DELETED
+type BuildHistoryEventType = | STARTED | COMPLETE | DELETED
 
-pub fn build_history_event_type_num(x: BuildHistoryEventType) -> i32 {
+fn build_history_event_type_num(x: BuildHistoryEventType) -> i32 {
     match x {
         STARTED => 0
         COMPLETE => 1
@@ -638,19 +638,19 @@ pub fn build_history_event_type_num(x: BuildHistoryEventType) -> i32 {
     }
 }
 
-pub fn build_history_event_type_from(n: i32) -> Option[BuildHistoryEventType] {
+fn build_history_event_type_from(n: i32) -> Option[BuildHistoryEventType] {
     if n == 0 { return Some(STARTED) }
     if n == 1 { return Some(COMPLETE) }
     if n == 2 { return Some(DELETED) }
     None
 }
 
-pub const BuildHistoryEventType_STARTED: i32 = 0
-pub const BuildHistoryEventType_COMPLETE: i32 = 1
-pub const BuildHistoryEventType_DELETED: i32 = 2
+const BuildHistoryEventType_STARTED: i32 = 0
+const BuildHistoryEventType_COMPLETE: i32 = 1
+const BuildHistoryEventType_DELETED: i32 = 2
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
     github_com_moby_buildkit_api_types_worker.add_to(inout r)
     github_com_moby_buildkit_solver_pb_ops.add_to(inout r)
     github_com_moby_buildkit_sourcepolicy_pb_policy.add_to(inout r)
@@ -685,7 +685,7 @@ pub fn add_to(inout r: proto.Registry) {
     reg_exporter(inout r)
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r

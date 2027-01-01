@@ -17,16 +17,16 @@ import proto
 import rpc.def
 import rpc.reflection_pb as pb
 
-fn empty() -> serialization.Bytes { serialization.Bytes(List.new()) }
+private fn empty() -> serialization.Bytes { serialization.Bytes(List.new()) }
 
-fn find_file(descs: List[proto.FileDesc], name: String) -> Option[proto.FileDesc] {
+private fn find_file(descs: List[proto.FileDesc], name: String) -> Option[proto.FileDesc] {
     for d in descs {
         if d.name == name { return Some(d) }
     }
     None
 }
 
-fn file_defining(descs: List[proto.FileDesc], sym: String) -> Option[proto.FileDesc] {
+private fn file_defining(descs: List[proto.FileDesc], sym: String) -> Option[proto.FileDesc] {
     for d in descs {
         for s in d.symbols {
             if s == sym { return Some(d) }
@@ -36,7 +36,7 @@ fn file_defining(descs: List[proto.FileDesc], sym: String) -> Option[proto.FileD
 }
 
 /// The file and, after it, everything it imports (each once).
-fn with_imports(descs: List[proto.FileDesc], first: proto.FileDesc) -> List[serialization.Bytes] {
+private fn with_imports(descs: List[proto.FileDesc], first: proto.FileDesc) -> List[serialization.Bytes] {
     let mut seen: List[String] = List.new()
     let mut out: List[serialization.Bytes] = List.new()
     let mut todo: List[proto.FileDesc] = List.new()
@@ -58,11 +58,11 @@ fn with_imports(descs: List[proto.FileDesc], first: proto.FileDesc) -> List[seri
     out
 }
 
-fn error_response(code: i32, why: str) -> pb.ServerReflectionResponse_MessageResponse {
+private fn error_response(code: i32, why: str) -> pb.ServerReflectionResponse_MessageResponse {
     pb.ErrorResponseCase(pb.ErrorResponse(code, String.from(why), empty()))
 }
 
-fn answer(descs: List[proto.FileDesc], names: List[String], req: pb.ServerReflectionRequest) -> pb.ServerReflectionResponse {
+private fn answer(descs: List[proto.FileDesc], names: List[String], req: pb.ServerReflectionRequest) -> pb.ServerReflectionResponse {
     let resp = match req.message_request {
         None => { error_response(def.INVALID_ARGUMENT, "an empty reflection request") }
         Some(r) => {
@@ -94,7 +94,7 @@ fn answer(descs: List[proto.FileDesc], names: List[String], req: pb.ServerReflec
     pb.ServerReflectionResponse(req.host.copy(), Some(req), Some(resp), empty())
 }
 
-fn one(reg: proto.Registry, name: String, descs: List[proto.FileDesc], names: List[String]) -> def.Service uses clock {
+private fn one(reg: proto.Registry, name: String, descs: List[proto.FileDesc], names: List[String]) -> def.Service uses clock {
     let rq = def.codec[pb.ServerReflectionRequest](reg, "grpc.reflection.v1.ServerReflectionRequest")
     let rs = def.codec[pb.ServerReflectionResponse](reg, "grpc.reflection.v1.ServerReflectionResponse")
     def.Service(name, List.new()).bidi("ServerReflectionInfo", rq, rs, |c: def.Ctx, inp: def.In[pb.ServerReflectionRequest], out: def.Out[pb.ServerReflectionResponse]| -> Result[(), def.Status] {
@@ -110,7 +110,7 @@ fn one(reg: proto.Registry, name: String, descs: List[proto.FileDesc], names: Li
 
 /// The reflection services (`grpc.reflection.v1.ServerReflection` and `grpc.reflection.v1alpha.ServerReflection`, which have the same messages) for
 /// `services`, describing them from `descs` (the descriptors of the generated modules, `add_descs`; the reflection service's own file is added).
-pub fn services(descs: List[proto.FileDesc], services: List[def.Service]) -> List[def.Service] uses clock {
+fn services(descs: List[proto.FileDesc], services: List[def.Service]) -> List[def.Service] uses clock {
     let reg = pb.registry()
     let mut all = descs.copy()
     pb.add_descs(inout all)
@@ -122,7 +122,7 @@ pub fn services(descs: List[proto.FileDesc], services: List[def.Service]) -> Lis
 }
 
 /// `services` followed by their reflection services: what to give `grpc.handler` or `grpc.middleware`.
-pub fn with(descs: List[proto.FileDesc], svcs: List[def.Service]) -> List[def.Service] uses clock {
+fn with(descs: List[proto.FileDesc], svcs: List[def.Service]) -> List[def.Service] uses clock {
     let mut out = svcs.copy()
     for r in services(descs, svcs) { out.push(r) }
     out

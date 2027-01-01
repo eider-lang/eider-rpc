@@ -6,17 +6,17 @@ import std.time
 import rpc.def
 import rpc.tests.demo.demo as pb
 
-fn cat(a: str, b: String) -> String {
+private fn cat(a: str, b: String) -> String {
     let mut l = String.from(a)
     l.append(b)
     l
 }
 
-fn blank(b: String) -> pb.HelloReply { pb.HelloReply(b, serial_bytes()) }
+private fn blank(b: String) -> pb.HelloReply { pb.HelloReply(b, serial_bytes()) }
 
-fn serial_bytes() -> serialization.Bytes { serialization.Bytes(List.new()) }
+private fn serial_bytes() -> serialization.Bytes { serialization.Bytes(List.new()) }
 
-pub fn service() -> def.Service uses clock {
+fn service() -> def.Service uses clock {
     let reg = pb.registry()
     let hq = def.codec[pb.HelloRequest](reg, "demo.HelloRequest")
     let hr = def.codec[pb.HelloReply](reg, "demo.HelloReply")

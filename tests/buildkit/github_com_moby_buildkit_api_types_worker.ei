@@ -5,7 +5,7 @@ import proto
 import rpc.tests.buildkit.github_com_moby_buildkit_solver_pb_ops
 
 @[derive(Serialize, Deserialize)]
-pub type WorkerRecord = {
+type WorkerRecord = {
     id: String,
     labels: Map[String, String],
     platforms: List[github_com_moby_buildkit_solver_pb_ops.Platform],
@@ -15,11 +15,11 @@ pub type WorkerRecord = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_worker_record(reg: proto.Registry, x: WorkerRecord) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.types.WorkerRecord", x) }
+fn encode_worker_record(reg: proto.Registry, x: WorkerRecord) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.types.WorkerRecord", x) }
 
-pub fn decode_worker_record(reg: proto.Registry, b: List[u8]) -> Result[WorkerRecord, serialization.Error] { proto.decode[WorkerRecord](reg, "moby.buildkit.v1.types.WorkerRecord", b) }
+fn decode_worker_record(reg: proto.Registry, b: List[u8]) -> Result[WorkerRecord, serialization.Error] { proto.decode[WorkerRecord](reg, "moby.buildkit.v1.types.WorkerRecord", b) }
 
-fn reg_worker_record(inout r: proto.Registry) {
+private fn reg_worker_record(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.types.WorkerRecord")
     m = m.field(1, "id", proto.STRING)
     m = m.map(2, "labels", proto.STRING, proto.STRING, "")
@@ -31,7 +31,7 @@ fn reg_worker_record(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type GCPolicy = {
+type GCPolicy = {
     all: bool,
     keep_duration: i64,
     filters: List[String],
@@ -41,11 +41,11 @@ pub type GCPolicy = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_gc_policy(reg: proto.Registry, x: GCPolicy) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.types.GCPolicy", x) }
+fn encode_gc_policy(reg: proto.Registry, x: GCPolicy) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.types.GCPolicy", x) }
 
-pub fn decode_gc_policy(reg: proto.Registry, b: List[u8]) -> Result[GCPolicy, serialization.Error] { proto.decode[GCPolicy](reg, "moby.buildkit.v1.types.GCPolicy", b) }
+fn decode_gc_policy(reg: proto.Registry, b: List[u8]) -> Result[GCPolicy, serialization.Error] { proto.decode[GCPolicy](reg, "moby.buildkit.v1.types.GCPolicy", b) }
 
-fn reg_gc_policy(inout r: proto.Registry) {
+private fn reg_gc_policy(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.types.GCPolicy")
     m = m.field(1, "all", proto.BOOL)
     m = m.field(2, "keep_duration", proto.INT64)
@@ -57,7 +57,7 @@ fn reg_gc_policy(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type BuildkitVersion = {
+type BuildkitVersion = {
     package: String,
     version: String,
     revision: String,
@@ -65,11 +65,11 @@ pub type BuildkitVersion = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_buildkit_version(reg: proto.Registry, x: BuildkitVersion) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.types.BuildkitVersion", x) }
+fn encode_buildkit_version(reg: proto.Registry, x: BuildkitVersion) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.types.BuildkitVersion", x) }
 
-pub fn decode_buildkit_version(reg: proto.Registry, b: List[u8]) -> Result[BuildkitVersion, serialization.Error] { proto.decode[BuildkitVersion](reg, "moby.buildkit.v1.types.BuildkitVersion", b) }
+fn decode_buildkit_version(reg: proto.Registry, b: List[u8]) -> Result[BuildkitVersion, serialization.Error] { proto.decode[BuildkitVersion](reg, "moby.buildkit.v1.types.BuildkitVersion", b) }
 
-fn reg_buildkit_version(inout r: proto.Registry) {
+private fn reg_buildkit_version(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.types.BuildkitVersion")
     m = m.field(1, "package", proto.STRING)
     m = m.field(2, "version", proto.STRING)
@@ -79,7 +79,7 @@ fn reg_buildkit_version(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type CDIDevice = {
+type CDIDevice = {
     name: String,
     auto_allow: bool,
     annotations: Map[String, String],
@@ -87,11 +87,11 @@ pub type CDIDevice = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_cdi_device(reg: proto.Registry, x: CDIDevice) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.types.CDIDevice", x) }
+fn encode_cdi_device(reg: proto.Registry, x: CDIDevice) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.types.CDIDevice", x) }
 
-pub fn decode_cdi_device(reg: proto.Registry, b: List[u8]) -> Result[CDIDevice, serialization.Error] { proto.decode[CDIDevice](reg, "moby.buildkit.v1.types.CDIDevice", b) }
+fn decode_cdi_device(reg: proto.Registry, b: List[u8]) -> Result[CDIDevice, serialization.Error] { proto.decode[CDIDevice](reg, "moby.buildkit.v1.types.CDIDevice", b) }
 
-fn reg_cdi_device(inout r: proto.Registry) {
+private fn reg_cdi_device(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.types.CDIDevice")
     m = m.field(1, "name", proto.STRING)
     m = m.field(2, "auto_allow", proto.BOOL)
@@ -101,7 +101,7 @@ fn reg_cdi_device(inout r: proto.Registry) {
 }
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
     github_com_moby_buildkit_solver_pb_ops.add_to(inout r)
     reg_worker_record(inout r)
     reg_gc_policy(inout r)
@@ -109,7 +109,7 @@ pub fn add_to(inout r: proto.Registry) {
     reg_cdi_device(inout r)
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r

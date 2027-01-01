@@ -42,7 +42,7 @@ import rpc.def
 // ---- framing, metadata, timeouts ----
 
 /// One message in a gRPC frame: a flag byte (0), the length (4 bytes, big endian) and the message.
-pub fn frame(msg: List[u8]) -> List[u8] {
+fn frame(msg: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()
     out.push(0)
     let n = msg.len()
@@ -55,17 +55,17 @@ pub fn frame(msg: List[u8]) -> List[u8] {
 }
 
 /// `frame`, with the message gzip-compressed (flag byte 1) when `gz`.
-pub fn frame_with(msg: List[u8], gz: bool) -> List[u8] {
+fn frame_with(msg: List[u8], gz: bool) -> List[u8] {
     if !gz { return frame(msg) }
     let mut out = frame(gzip.compress(msg, 6))
     out[0] = 1
     out
 }
 
-fn hex_digit(n: u8) -> u8 { if n < 10 { 48 + n } else { 55 + n } }
+private fn hex_digit(n: u8) -> u8 { if n < 10 { 48 + n } else { 55 + n } }
 
 /// `grpc-message` text: bytes outside printable ASCII and `%` become `%XX`.
-pub fn percent_encode(s: List[u8]) -> List[u8] {
+fn percent_encode(s: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()
     for c in s {
         if c >= 32 && c <= 126 && c != 37 {
@@ -79,14 +79,14 @@ pub fn percent_encode(s: List[u8]) -> List[u8] {
     out
 }
 
-fn hex_val(c: u8) -> Option[u8] {
+private fn hex_val(c: u8) -> Option[u8] {
     if c >= 48 && c <= 57 { return Some(c - 48) }
     if c >= 65 && c <= 70 { return Some(c - 55) }
     if c >= 97 && c <= 102 { return Some(c - 87) }
     None
 }
 
-pub fn percent_decode(s: List[u8]) -> List[u8] {
+fn percent_decode(s: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()
     let mut i: usize = 0
     while i < s.len() {
@@ -112,7 +112,7 @@ pub fn percent_decode(s: List[u8]) -> List[u8] {
 }
 
 /// A `grpc-timeout` value (`5S`, `250m`: at most 8 digits and a unit H M S m u n) in nanoseconds.
-pub fn parse_timeout(v: List[u8]) -> Option[i64] {
+fn parse_timeout(v: List[u8]) -> Option[i64] {
     if v.len() < 2 || v.len() > 9 { return None }
     let unit = v[v.len() - 1]
     let mut n: i64 = 0
@@ -130,7 +130,7 @@ pub fn parse_timeout(v: List[u8]) -> Option[i64] {
 }
 
 /// `ns` as a `grpc-timeout` value, in the coarsest unit that keeps it under 9 digits (rounded up).
-pub fn format_timeout(ns: i64) -> List[u8] {
+fn format_timeout(ns: i64) -> List[u8] {
     let mut v: i64 = if ns < 1 { 1 } else { ns }
     let units = List["n", "u", "m", "S", "M", "H"]
     let div = List[1 as i64, 1000, 1000, 1000, 60, 60]
@@ -144,18 +144,18 @@ pub fn format_timeout(ns: i64) -> List[u8] {
     out
 }
 
-fn reserved(n: List[u8]) -> bool {
+private fn reserved(n: List[u8]) -> bool {
     if n.len() == 0 || n[0] == 58 { return true }
     if http.eq_s(n, "content-type") || http.eq_s(n, "te") || http.eq_s(n, "content-length") || http.eq_s(n, "host") { return true }
     if n.len() >= 5 && bytes.eq(n.slice(0, 5), "grpc-".bytes()) { return true }
     false
 }
 
-fn is_bin(n: List[u8]) -> bool { n.len() > 4 && bytes.eq(n.slice(n.len() - 4, n.len()), "-bin".bytes()) }
+private fn is_bin(n: List[u8]) -> bool { n.len() > 4 && bytes.eq(n.slice(n.len() - 4, n.len()), "-bin".bytes()) }
 
 /// The application metadata of a header block: the reserved fields (pseudo-headers, `content-type`, `te`, `grpc-*`) are left
 /// out, and the value of a `-bin` key is decoded from base64.
-pub fn metadata_of(hs: List[http.Header]) -> List[http.Header] {
+fn metadata_of(hs: List[http.Header]) -> List[http.Header] {
     let mut out: List[http.Header] = List.new()
     for h in hs {
         if reserved(h.name) { continue }
@@ -172,7 +172,7 @@ pub fn metadata_of(hs: List[http.Header]) -> List[http.Header] {
 }
 
 /// Metadata as header fields: `-bin` values are base64.
-pub fn metadata_fields(md: List[http.Header]) -> List[http.Header] {
+fn metadata_fields(md: List[http.Header]) -> List[http.Header] {
     let mut out: List[http.Header] = List.new()
     for h in md {
         let n = http.lower(h.name)
@@ -187,7 +187,7 @@ pub fn metadata_fields(md: List[http.Header]) -> List[http.Header] {
 }
 
 /// What an h2 error means as a gRPC status.
-pub fn from_h2(e: h2.Error) -> def.Status {
+fn from_h2(e: h2.Error) -> def.Status {
     if e.kind == h2.ERR_TIMEOUT { return def.status(def.DEADLINE_EXCEEDED, "the deadline passed") }
     if e.kind == h2.ERR_RESET {
         if e.code == h2frame.CANCEL { return def.status(def.CANCELLED, "the call was cancelled") }
@@ -201,7 +201,7 @@ pub fn from_h2(e: h2.Error) -> def.Status {
 }
 
 /// The status the specification gives for an HTTP status of a response that is not gRPC.
-pub fn from_http(code: i32) -> def.Status {
+fn from_http(code: i32) -> def.Status {
     let mut m = String.from("HTTP status ")
     m.append(code.to_string())
     if code == 400 { return def.status_text(def.INTERNAL, m) }
@@ -212,7 +212,7 @@ pub fn from_http(code: i32) -> def.Status {
     def.status_text(def.UNKNOWN, m)
 }
 
-fn is_grpc_type(ct: List[u8]) -> bool {
+private fn is_grpc_type(ct: List[u8]) -> bool {
     let n = "application/grpc".len()
     if ct.len() < n || !bytes.eq(http.lower(ct.slice(0, n)), "application/grpc".bytes()) { return false }
     if ct.len() == n { return true }
@@ -220,7 +220,7 @@ fn is_grpc_type(ct: List[u8]) -> bool {
 }
 
 /// Whether a header block is a gRPC call or response (`content-type: application/grpc`, with or without `+proto` or parameters).
-pub fn is_grpc(hs: List[http.Header]) -> bool {
+fn is_grpc(hs: List[http.Header]) -> bool {
     match http.find_s(hs, "content-type") {
         Some(ct) => is_grpc_type(ct)
         None => false
@@ -230,9 +230,9 @@ pub fn is_grpc(hs: List[http.Header]) -> bool {
 // ---- reading messages ----
 
 /// A stream's incoming messages, reassembled from DATA.
-type Reader = { st: h2.Stream, buf: List[u8], max: usize, ended: bool, gz: bool }
+private type Reader = { st: h2.Stream, buf: List[u8], max: usize, ended: bool, gz: bool }
 
-fn next_msg(inout r: Reader, dl: time.Deadline) -> Result[Option[List[u8]], def.Status] uses io, clock {
+private fn next_msg(inout r: Reader, dl: time.Deadline) -> Result[Option[List[u8]], def.Status] uses io, clock {
     while true {
         if r.buf.len() >= 5 {
             let flag = r.buf[0]
@@ -270,9 +270,9 @@ fn next_msg(inout r: Reader, dl: time.Deadline) -> Result[Option[List[u8]], def.
 
 // ---- the server ----
 
-fn content_type() -> List[u8] { "application/grpc".bytes() }
+private fn content_type() -> List[u8] { "application/grpc".bytes() }
 
-fn head_fields(extra: List[http.Header], gz: bool) -> List[http.Header] {
+private fn head_fields(extra: List[http.Header], gz: bool) -> List[http.Header] {
     let mut hs: List[http.Header] = List.new()
     hs.push(http.Header(":status".bytes(), "200".bytes()))
     hs.push(http.Header("content-type".bytes(), content_type()))
@@ -282,7 +282,7 @@ fn head_fields(extra: List[http.Header], gz: bool) -> List[http.Header] {
     hs
 }
 
-fn status_fields(st: def.Status, trailers: List[http.Header]) -> List[http.Header] {
+private fn status_fields(st: def.Status, trailers: List[http.Header]) -> List[http.Header] {
     let mut hs: List[http.Header] = List.new()
     hs.push(http.Header("grpc-status".bytes(), st.code.to_string().bytes()))
     if st.message.len() > 0 { hs.push(http.Header("grpc-message".bytes(), percent_encode(st.message.bytes()))) }
@@ -292,13 +292,13 @@ fn status_fields(st: def.Status, trailers: List[http.Header]) -> List[http.Heade
 }
 
 /// Ends a call that has not sent its head: headers only, with the status ("trailers-only").
-fn trailers_only(s: h2.Stream, st: def.Status, ctx: def.Ctx) uses io, clock {
+private fn trailers_only(s: h2.Stream, st: def.Status, ctx: def.Ctx) uses io, clock {
     let mut hs = head_fields(ctx.headers_out(), false)
     for f in status_fields(st, ctx.trailers_out()) { hs.push(f) }
     let z = s.send_headers(hs, true)
 }
 
-fn lists_gzip(v: List[u8]) -> bool {
+private fn lists_gzip(v: List[u8]) -> bool {
     for t in http.list_items(v) {
         if http.eq_ci_s(t, "gzip") { return true }
     }
@@ -306,7 +306,7 @@ fn lists_gzip(v: List[u8]) -> bool {
 }
 
 /// Serves one gRPC stream (its head is already known to be gRPC).
-fn serve_stream(services: List[def.Service], max_recv: usize, s: h2.Stream, head: List[http.Header]) uses io, clock {
+private fn serve_stream(services: List[def.Service], max_recv: usize, s: h2.Stream, head: List[http.Header]) uses io, clock {
     let path = http.find_s(head, ":path").unwrap_or(List.new())
     let blank = def.ctx(String.from(""), List.new(), time.never(), String.from(""))
     // /<service>/<method>
@@ -417,7 +417,7 @@ fn serve_stream(services: List[def.Service], max_recv: usize, s: h2.Stream, head
 
 /// A stream handler for `h2.serve` that serves `services` over gRPC (`max_recv`: the largest request message, 4 MiB by
 /// default in `handler`); a stream that is not gRPC is answered with `415`.
-pub fn handler_with(services: List[def.Service], max_recv: usize) -> h2.StreamHandler uses io, clock {
+fn handler_with(services: List[def.Service], max_recv: usize) -> h2.StreamHandler uses io, clock {
     |s: h2.Stream| -> () {
         let head = match s.headers(time.never()) {
             Ok(h) => h
@@ -433,10 +433,10 @@ pub fn handler_with(services: List[def.Service], max_recv: usize) -> h2.StreamHa
     }
 }
 
-pub fn handler(services: List[def.Service]) -> h2.StreamHandler uses io, clock { handler_with(services, 4194304) }
+fn handler(services: List[def.Service]) -> h2.StreamHandler uses io, clock { handler_with(services, 4194304) }
 
 /// A layer for `server.Config.h2_wrap`: gRPC streams are served here, everything else goes to the ordinary HTTP handler.
-pub fn middleware(services: List[def.Service]) -> h2.Middleware uses io, clock {
+fn middleware(services: List[def.Service]) -> h2.Middleware uses io, clock {
     |next: h2.StreamHandler| -> h2.StreamHandler {
         |s: h2.Stream| -> () {
             let head = match s.headers(time.never()) {
@@ -456,11 +456,11 @@ pub fn middleware(services: List[def.Service]) -> h2.Middleware uses io, clock {
 
 /// How a channel retries a unary call that failed `UNAVAILABLE` (the connection broke, the server was not ready): up to `max_attempts`
 /// in all (1: no retry), waiting `initial_ms` before the second and doubling up to `max_ms`, within the call's own timeout.
-pub type Retry = { max_attempts: i32, initial_ms: i64, max_ms: i64 }
+type Retry = { max_attempts: i32, initial_ms: i64, max_ms: i64 }
 
 /// A connection to a gRPC server: an `h2.Client` (the current one; a channel made with `dial_channel` replaces it when it has ended)
 /// and what every call puts in its head.
-pub type Channel = {
+type Channel = {
     cur: sync.Lock[h2.Client],
     dial: Option[fn() -> Result[h2.Client, String]],
     authority: List[u8],
@@ -472,14 +472,14 @@ pub type Channel = {
 /// A channel over `c` (`h2.dial`, `secure.connect_h2`, or `h2.connect` over any duplex); `authority` is the `:authority`
 /// of every call (`host:port`). When the connection ends the channel's calls fail `UNAVAILABLE`: for a channel that connects
 /// again by itself use `dial_channel`.
-pub fn channel(c: h2.Client, authority: str) -> Channel {
+fn channel(c: h2.Client, authority: str) -> Channel {
     Channel(sync.lock(c), None, authority.bytes(), "eider-grpc/0.7".bytes(), 4194304, Retry(1, 100, 2000))
 }
 
 /// A channel that makes its connection with `dial` (called now, and again whenever the connection has ended: a call finds
 /// a dead connection and dials a new one before it starts), so a server that restarts or a connection that breaks costs a call at
 /// most a retry (`with_retry`), not the channel.
-pub fn dial_channel(dial: fn() -> Result[h2.Client, String], authority: str) -> Result[Channel, def.Status] uses io, clock {
+fn dial_channel(dial: fn() -> Result[h2.Client, String], authority: str) -> Result[Channel, def.Status] uses io, clock {
     match dial() {
         Ok(c) => { Ok(Channel(sync.lock(c), Some(dial), authority.bytes(), "eider-grpc/0.7".bytes(), 4194304, Retry(1, 100, 2000))) }
         Err(why) => Err(def.status_text(def.UNAVAILABLE, why))
@@ -487,7 +487,7 @@ pub fn dial_channel(dial: fn() -> Result[h2.Client, String], authority: str) -> 
 }
 
 /// Another handle to the same connection (a Client holds locks and tasks, which `.copy()` refuses to duplicate: it is rebuilt from its parts).
-fn share(c: h2.Client) -> h2.Client { h2.Client(c.conn, c.tasks, c.scheme, c.authority) }
+private fn share(c: h2.Client) -> h2.Client { h2.Client(c.conn, c.tasks, c.scheme, c.authority) }
 
 impl Channel {
     /// Unary calls that fail `UNAVAILABLE` are retried: `max_attempts` in all, `initial` before the second, doubling up to `max`.
@@ -530,7 +530,7 @@ impl Channel {
 
 /// A background task that pings the channel's connection every `interval` and closes it when a ping is not answered within `timeout`, so
 /// the next call finds it dead (and a `dial_channel` channel connects again) instead of waiting on a connection that is gone.
-pub type Keepalive = { stop: sync.Lock[bool], task: Task[i32] }
+type Keepalive = { stop: sync.Lock[bool], task: Task[i32] }
 
 impl Keepalive {
     /// Stops the task (it ends within 100 ms).
@@ -541,7 +541,7 @@ impl Keepalive {
 }
 
 /// Starts the keepalive of `ch`.
-pub fn keepalive(ch: Channel, interval: time.Duration, timeout: time.Duration) -> Keepalive uses io, clock, threads {
+fn keepalive(ch: Channel, interval: time.Duration, timeout: time.Duration) -> Keepalive uses io, clock, threads {
     let stop = sync.lock(false)
     let task = spawn(|| -> i32 {
         let mut waited: i64 = 0
@@ -569,9 +569,9 @@ pub fn keepalive(ch: Channel, interval: time.Duration, timeout: time.Duration) -
 
 /// Per-call settings: the timeout (sent as `grpc-timeout`, and the client gives up at it: `DEADLINE_EXCEEDED`) and the request
 /// metadata (`-bin` keys carry bytes).
-pub type CallOpts = { timeout: Option[time.Duration], metadata: List[http.Header], compress: bool }
+type CallOpts = { timeout: Option[time.Duration], metadata: List[http.Header], compress: bool }
 
-pub fn call_opts() -> CallOpts { CallOpts(None, List.new(), false) }
+fn call_opts() -> CallOpts { CallOpts(None, List.new(), false) }
 
 impl CallOpts {
     fn with_timeout(self, d: time.Duration) -> CallOpts { CallOpts(Some(d), self.metadata.copy(), self.compress) }
@@ -587,11 +587,11 @@ impl CallOpts {
 }
 
 /// A call in progress, as bytes. What a response head and trailers say about the status is read once and kept.
-type Raw = { st: h2.Stream, rd: sync.Lock[Reader], dl: time.Deadline, state: sync.Lock[Seen], gz: bool }
+private type Raw = { st: h2.Stream, rd: sync.Lock[Reader], dl: time.Deadline, state: sync.Lock[Seen], gz: bool }
 
-type Seen = { closed: bool, head: bool, final: Option[def.Status], head_md: List[http.Header], trailer_md: List[http.Header] }
+private type Seen = { closed: bool, head: bool, final: Option[def.Status], head_md: List[http.Header], trailer_md: List[http.Header] }
 
-fn start(ch: Channel, method: str, o: CallOpts) -> Result[Raw, def.Status] uses io, clock {
+private fn start(ch: Channel, method: str, o: CallOpts) -> Result[Raw, def.Status] uses io, clock {
     let mut dl = time.never()
     let mut hs: List[http.Header] = List.new()
     hs.push(http.Header(":method".bytes(), "POST".bytes()))
@@ -622,7 +622,7 @@ fn start(ch: Channel, method: str, o: CallOpts) -> Result[Raw, def.Status] uses 
 }
 
 /// The status in a header block (the response head of a trailers-only call, or the trailers).
-fn status_in(hs: List[http.Header]) -> Option[def.Status] {
+private fn status_in(hs: List[http.Header]) -> Option[def.Status] {
     match http.find_s(hs, "grpc-status") {
         Some(v) => {
             let code = match bytes.parse_u64(v) {
@@ -781,7 +781,7 @@ impl Raw {
 }
 
 /// A server-streaming, client-streaming or bidirectional call in progress, with typed messages.
-pub type Call[Q, R] = { raw: Raw, qc: def.Codec[Q], rc: def.Codec[R] }
+type Call[Q, R] = { raw: Raw, qc: def.Codec[Q], rc: def.Codec[R] }
 
 impl[Q, R] Call[Q, R] {
     /// Sends a request message. When the server has already ended the call the message is dropped: the result is the call's
@@ -850,12 +850,12 @@ impl[Q, R] Call[Q, R] {
     fn done(self) uses io, clock { self.raw.done() }
 }
 
-fn open_call[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], o: CallOpts) -> Result[Call[Q, R], def.Status] uses io, clock {
+private fn open_call[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], o: CallOpts) -> Result[Call[Q, R], def.Status] uses io, clock {
     let raw = start(ch, method, o)?
     Ok(Call(raw, qc, rc))
 }
 
-fn unary_once[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], req: Q, o: CallOpts) -> Result[R, def.Status] uses io, clock {
+private fn unary_once[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], req: Q, o: CallOpts) -> Result[R, def.Status] uses io, clock {
     let call = open_call(ch, method, qc, rc, o)?
     let r = unary_on(call, req)
     call.done()
@@ -863,7 +863,7 @@ fn unary_once[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R]
 }
 
 /// A unary call: `method` is `/pkg.Service/Method`. A channel with a retry policy (`Channel.with_retry`) repeats it after `UNAVAILABLE`.
-pub fn unary[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], req: Q, o: CallOpts) -> Result[R, def.Status] uses io, clock {
+fn unary[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], req: Q, o: CallOpts) -> Result[R, def.Status] uses io, clock {
     let t0 = time.mono_ns()
     let mut attempt: i32 = 1
     let mut wait = ch.retry.initial_ms
@@ -891,13 +891,13 @@ pub fn unary[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R],
     Err(def.status(def.INTERNAL, "unreachable"))
 }
 
-fn unary_on[Q, R](call: Call[Q, R], req: Q) -> Result[R, def.Status] uses io, clock {
+private fn unary_on[Q, R](call: Call[Q, R], req: Q) -> Result[R, def.Status] uses io, clock {
     call.send_only(req)?
     call.close_and_recv()
 }
 
 /// A server-streaming call: one request, then `recv` until `Ok(None)`.
-pub fn server_stream[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], req: Q, o: CallOpts) -> Result[Call[Q, R], def.Status] uses io, clock {
+fn server_stream[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], req: Q, o: CallOpts) -> Result[Call[Q, R], def.Status] uses io, clock {
     let call = open_call(ch, method, qc, rc, o)?
     match call.send_only(req) {
         Ok(z) => {}
@@ -917,11 +917,11 @@ pub fn server_stream[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.C
 }
 
 /// A client-streaming call: `send` requests, then `close_and_recv` for the response.
-pub fn client_stream[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], o: CallOpts) -> Result[Call[Q, R], def.Status] uses io, clock {
+fn client_stream[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], o: CallOpts) -> Result[Call[Q, R], def.Status] uses io, clock {
     open_call(ch, method, qc, rc, o)
 }
 
 /// A bidirectional call: `send` and `recv` in any interleaving, `close_send` when done sending.
-pub fn bidi[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], o: CallOpts) -> Result[Call[Q, R], def.Status] uses io, clock {
+fn bidi[Q, R](ch: Channel, method: str, qc: def.Codec[Q], rc: def.Codec[R], o: CallOpts) -> Result[Call[Q, R], def.Status] uses io, clock {
     open_call(ch, method, qc, rc, o)
 }

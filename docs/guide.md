@@ -80,9 +80,9 @@ import http.router
 import rpc.jsonrpc
 
 /// The state, shared by every worker thread: copies of a Lock are the same lock.
-pub type Store = { st: sync.Lock[List[List[u8]]] }
+type Store = { st: sync.Lock[List[List[u8]]] }
 
-pub fn store() -> Store { Store(sync.lock(List.new())) }
+fn store() -> Store { Store(sync.lock(List.new())) }
 
 impl Store {
     /// Adds a note and returns its id.
@@ -135,7 +135,7 @@ fn note_or_null(v: Option[List[u8]]) -> List[u8] {
 }
 
 /// The JSON-RPC methods: notes.add(text) -> id, notes.get(id) -> text or null.
-pub fn rpc(s: Store) -> jsonrpc.Table {
+fn rpc(s: Store) -> jsonrpc.Table {
     let mut t = jsonrpc.table()
     t.add_typed("notes.add", text_arg, jsonrpc.int, |text: List[u8]| -> Result[i64, jsonrpc.Error] {
         if text.len() == 0 { return Err(jsonrpc.error(-32000, "a note can't be empty")) }
@@ -156,7 +156,7 @@ deriving them from the types is planned (JSON derive).
 
 ```eider,ignore
 /// POST /rpc for the methods, GET /health for probes.
-pub fn app(s: Store) -> http.Handler {
+fn app(s: Store) -> http.Handler {
     let mut r = router.new()
     r.post("/rpc", jsonrpc.handler(rpc(s)))
     r.get("/health", |q: http.Request| -> http.Response { http.text(200, "ok") })
