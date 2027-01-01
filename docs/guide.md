@@ -36,8 +36,8 @@ TLS-terminating proxy; TLS 1.3 written in Eider is planned.
 ```sh
 eider new notes
 cd notes
-eider add http --git https://github.com/eider-lang/eider-http.git --version 0.13.0
-eider add rpc --git https://github.com/eider-lang/eider-rpc.git --version 0.13.0
+eider add http --git https://github.com/eider-lang/eider-http.git --version 0.14.0
+eider add rpc --git https://github.com/eider-lang/eider-rpc.git --version 0.14.0
 ```
 
 `eider add` grants each package what it uses and writes it to `eider.toml` (eider-lang's
@@ -48,7 +48,7 @@ guide, "Capabilities"):
 name = "notes"
 version = "0.1.0"
 main = "main.ei"
-eider = "0.13"
+eider = "0.14"
 
 [deps.http]
 git = "https://github.com/eider-lang/eider-http.git"
