@@ -26,7 +26,6 @@
 //!
 //! The client is `rpc/client` (`call`, `notify`), a module of its own: serving needs no grants.
 
-import core.sys
 import std.bytes
 import std.profile
 import json
@@ -41,12 +40,12 @@ const INTERNAL_ERROR: i64 = -32603
 /// An error object. `data` is JSON text (empty: none).
 type Error = { code: i64, message: List[u8], data: List[u8] }
 
-fn error(code: i64, message: str) -> Error { Error(code, sys.lit(message), List.new()) }
+fn error(code: i64, message: str) -> Error { Error(code, message.bytes(), List.new()) }
 
 /// An error with `data` (JSON text).
 fn error_data(code: i64, message: List[u8], data: List[u8]) -> Error { Error(code, message, data) }
 
-fn invalid_params(why: List[u8]) -> Error { Error(INVALID_PARAMS, sys.lit("Invalid params"), json.quote(why)) }
+fn invalid_params(why: List[u8]) -> Error { Error(INVALID_PARAMS, "Invalid params".bytes(), json.quote(why)) }
 
 // ---- parameters
 
@@ -55,19 +54,19 @@ fn invalid_params(why: List[u8]) -> Error { Error(INVALID_PARAMS, sys.lit("Inval
 type Params = { doc: json.Doc, node: u32, present: bool }
 
 private fn missing(i: u32, name: str) -> Error {
-    let mut m = sys.lit("missing parameter ")
-    bytes.append(inout m, sys.lit(name))
-    bytes.append(inout m, sys.lit(" (position "))
+    let mut m = "missing parameter ".bytes()
+    bytes.append(inout m, name.bytes())
+    bytes.append(inout m, " (position ".bytes())
     bytes.append(inout m, bytes.from_u64(i as u64))
     m.push(41)
     invalid_params(m)
 }
 
 private fn wrong(name: str, what: str) -> Error {
-    let mut m = sys.lit("parameter ")
-    bytes.append(inout m, sys.lit(name))
-    bytes.append(inout m, sys.lit(" must be "))
-    bytes.append(inout m, sys.lit(what))
+    let mut m = "parameter ".bytes()
+    bytes.append(inout m, name.bytes())
+    bytes.append(inout m, " must be ".bytes())
+    bytes.append(inout m, what.bytes())
     invalid_params(m)
 }
 
@@ -112,13 +111,13 @@ impl Params {
     /// Ok when there are no parameters (absent, `[]` or `{}`).
     fn none(self) -> Result[bool, Error] {
         if self.count() == 0 { return Ok(true) }
-        Err(invalid_params(sys.lit("this method takes no parameters")))
+        Err(invalid_params("this method takes no parameters".bytes()))
     }
 
     /// Ok when there are at most `n` parameters (extra ones are an error, not ignored).
     fn at_most(self, n: u32) -> Result[bool, Error] {
         if self.count() <= n { return Ok(true) }
-        Err(invalid_params(sys.lit("too many parameters")))
+        Err(invalid_params("too many parameters".bytes()))
     }
 }
 
@@ -126,21 +125,21 @@ impl Params {
 
 fn int(v: i64) -> List[u8] { bytes.from_i64(v) }
 fn string(v: List[u8]) -> List[u8] { json.quote(v) }
-fn boolean(v: bool) -> List[u8] { if v { sys.lit("true") } else { sys.lit("false") } }
+fn boolean(v: bool) -> List[u8] { if v { "true".bytes() } else { "false".bytes() } }
 /// JSON `null` (a result for methods that return nothing).
-fn nothing() -> List[u8] { sys.lit("null") }
+fn nothing() -> List[u8] { "null".bytes() }
 
 /// An array of JSON texts.
 fn array(items: List[List[u8]]) -> List[u8] {
-    let mut out = sys.lit("[")
-    bytes.append(inout out, bytes.join(items, sys.lit(",")))
+    let mut out = "[".bytes()
+    bytes.append(inout out, bytes.join(items, ",".bytes()))
     out.push(93)
     out
 }
 
 /// An object from keys and JSON texts (the shorter list decides).
 fn object(keys: List[List[u8]], vals: List[List[u8]]) -> List[u8] {
-    let mut out = sys.lit(r"{")
+    let mut out = r"{".bytes()
     let n = if keys.len() < vals.len() { keys.len() } else { vals.len() }
     for i in 0..n {
         if i > 0 { out.push(44) }
@@ -178,7 +177,7 @@ fn typed[P, R](decode: fn(Params) -> Result[P, Error], encode: fn(R) -> List[u8]
 impl Table {
     /// Adds method `name` (a second method with one name is a programming error: panic).
     fn add(inout self, name: str, m: Method) {
-        let key = sys.lit(name)
+        let key = name.bytes()
         if self.names.contains(key) { panic("jsonrpc: a method is added twice") }
         self.names.insert(key, self.methods.len())
         self.methods.push(m)
@@ -202,7 +201,7 @@ impl Table {
         let d = match json.parse(body) {
             Ok(x) => x
             Err(e) => {
-                let err = error_data(PARSE_ERROR, sys.lit("Parse error"), json.quote(json.error_text(e)))
+                let err = error_data(PARSE_ERROR, "Parse error".bytes(), json.quote(json.error_text(e)))
                 return Some(error_reply(nothing(), err))
             }
         }
@@ -211,7 +210,7 @@ impl Table {
         let n = json.len(d, root)
         if n == 0 { return Some(error_reply(nothing(), error(INVALID_REQUEST, "Invalid Request"))) }
         if (n as usize) > self.max_batch {
-            return Some(error_reply(nothing(), error_data(INVALID_REQUEST, sys.lit("Invalid Request"), json.quote(sys.lit("batch too large")))))
+            return Some(error_reply(nothing(), error_data(INVALID_REQUEST, "Invalid Request".bytes(), json.quote("batch too large".bytes()))))
         }
         let mut outs: List[List[u8]] = List.new()
         for i in 0..n {
@@ -242,7 +241,7 @@ impl Table {
             None => {}
         }
         let version_ok = match json.field(d, node, "jsonrpc") {
-            Some(v) => bytes.eq(json.as_str(d, v).unwrap_or(List.new()), sys.lit("2.0"))
+            Some(v) => bytes.eq(json.as_str(d, v).unwrap_or(List.new()), "2.0".bytes())
             None => false
         }
         let method: Option[List[u8]] = match json.field(d, node, "method") {
@@ -266,16 +265,16 @@ impl Table {
             Some(k) => {
                 let m = self.methods[k]
                 // a profile can be split by method (std/profile; nothing without --profile)
-                profile.with_label_bytes(sys.lit("rpc"), name, || -> Result[List[u8], Error] { m(params) })
+                profile.with_label_bytes("rpc".bytes(), name, || -> Result[List[u8], Error] { m(params) })
             }
             None => Err(error(METHOD_NOT_FOUND, "Method not found"))
         }
         if notification { return None }
         match r {
             Ok(v) => {
-                let mut out = sys.lit("{{\"jsonrpc\":\"2.0\",\"result\":")
+                let mut out = "{{\"jsonrpc\":\"2.0\",\"result\":".bytes()
                 bytes.append(inout out, v)
-                bytes.append(inout out, sys.lit(",\"id\":"))
+                bytes.append(inout out, ",\"id\":".bytes())
                 bytes.append(inout out, id_text)
                 out.push(125)
                 Some(out)
@@ -286,15 +285,15 @@ impl Table {
 }
 
 private fn error_reply(id_text: List[u8], e: Error) -> List[u8] {
-    let mut out = sys.lit("{{\"jsonrpc\":\"2.0\",\"error\":{{\"code\":")
+    let mut out = "{{\"jsonrpc\":\"2.0\",\"error\":{{\"code\":".bytes()
     bytes.append(inout out, bytes.from_i64(e.code))
-    bytes.append(inout out, sys.lit(",\"message\":"))
+    bytes.append(inout out, ",\"message\":".bytes())
     json.quote_into(inout out, e.message)
     if e.data.len() > 0 {
-        bytes.append(inout out, sys.lit(",\"data\":"))
+        bytes.append(inout out, ",\"data\":".bytes())
         bytes.append(inout out, e.data)
     }
-    bytes.append(inout out, sys.lit("}},\"id\":"))
+    bytes.append(inout out, "}},\"id\":".bytes())
     bytes.append(inout out, id_text)
     out.push(125)
     out
@@ -303,12 +302,12 @@ private fn error_reply(id_text: List[u8], e: Error) -> List[u8] {
 /// The table as an HTTP handler (see the module comment).
 fn handler(t: Table) -> http.Handler {
     |req: http.Request| -> http.Response {
-        if !bytes.eq(req.method, sys.lit("POST")) {
+        if !bytes.eq(req.method, "POST".bytes()) {
             let mut r = http.error_response(405)
-            r.set_header("Allow", sys.lit("POST"))
+            r.set_header("Allow", "POST".bytes())
             return r
         }
-        if !bytes.eq(req.content_type(), sys.lit("application/json")) { return http.error_response(415) }
+        if !bytes.eq(req.content_type(), "application/json".bytes()) { return http.error_response(415) }
         match t.handle(req.body) {
             Some(b) => http.json_response(200, b)
             None => http.response(204)

@@ -11,7 +11,6 @@
 // in flight finish, idle connections close, then it logs what it served. Plain HTTP only: put it
 // behind a TLS-terminating proxy to expose it (eider-http's docs/services.md "Security posture").
 
-import core.sys
 import std.bytes
 import std.config
 import std.env
@@ -55,7 +54,7 @@ fn main() uses io, fs, net, clock, threads {
     let s = match settings(env.args()) {
         Ok(v) => v
         Err(e) => {
-            io.errln(bytes.concat(sys.lit("kvstore: "), e.bytes()))
+            io.errln(bytes.concat("kvstore: ".bytes(), e.bytes()))
             env.exit(service.EX_USAGE)
             return
         }
@@ -70,7 +69,7 @@ fn main() uses io, fs, net, clock, threads {
         }
     }
     // stdout carries the one line a script waits for; the log goes to stderr
-    let mut l = sys.lit("kvstore: listening on http://")
+    let mut l = "kvstore: listening on http://".bytes()
     bytes.append(inout l, net.text(srv.addr()))
     io.outln(l)
     log.info("listening", logging.fields().text("addr", String.from_bytes(net.text(srv.addr())).unwrap_or(String.from("?"))).flag("profiling", s.profiling))

@@ -6,7 +6,6 @@
 //!
 //!     impl Billing for BillingClient { ... }     // `self.remote.call("billing.charge", req)`
 
-import core.sys
 import std.net
 import std.serialization
 import std.time
@@ -24,10 +23,10 @@ const TRANSPORT_ERROR: i64 = -32000
 /// connection of its own, so a `Remote` is a plain value that any number of threads may call.
 type Remote = { addr: net.Addr, target: List[u8], timeout_ms: i64 }
 
-fn new(addr: net.Addr, target: str) -> Remote { Remote(addr, sys.lit(target), 5000) }
+fn new(addr: net.Addr, target: str) -> Remote { Remote(addr, target.bytes(), 5000) }
 
 private fn transport(msg: String) -> jsonrpc.Error {
-    jsonrpc.error_data(TRANSPORT_ERROR, sys.lit("Transport error"), json.quote(msg.bytes()))
+    jsonrpc.error_data(TRANSPORT_ERROR, "Transport error".bytes(), json.quote(msg.bytes()))
 }
 
 impl Remote {
@@ -49,8 +48,8 @@ impl Remote {
     fn send[R: serialization.Deserialize](self, method: str, params: List[u8]) -> Result[R, jsonrpc.Error] uses net, io, clock {
         let dl = time.after_ms(self.timeout_ms)
         let mut req = http.request("POST", self.target.copy())
-        req.set_header("Content-Type", sys.lit("application/json"))
-        req.body = rpcclient.request_body(sys.lit(method), params, Some(1))
+        req.set_header("Content-Type", "application/json".bytes())
+        req.body = rpcclient.request_body(method.bytes(), params, Some(1))
         let resp = match client.fetch(self.addr, req, dl) {
             Ok(r) => r
             Err(m) => { return Err(transport(m.message)) }
@@ -69,7 +68,7 @@ impl Remote {
             rpcclient.Value(d, node) => {
                 match R.deserialize(json.deserializer(d, node)) {
                     Ok(v) => Ok(v)
-                    Err(e) => Err(jsonrpc.error_data(jsonrpc.INTERNAL_ERROR, sys.lit("Invalid result"), json.quote(serialization.error_text(e))))
+                    Err(e) => Err(jsonrpc.error_data(jsonrpc.INTERNAL_ERROR, "Invalid result".bytes(), json.quote(serialization.error_text(e))))
                 }
             }
         }

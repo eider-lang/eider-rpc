@@ -2,7 +2,6 @@
 // encoders by hand), called positionally, by name and badly through the table, then over
 // loopback through a client that implements the same trait.
 
-import core.sys
 import std.bytes
 import std.io
 import std.net
@@ -74,7 +73,7 @@ impl Billing for BillingClient {
     fn count(self) -> Result[i64, jsonrpc.Error] uses net, io, clock { self.remote.call_none("billing.count") }
 }
 
-fn lit(s: str) -> List[u8] { sys.lit(s) }
+fn lit(s: str) -> List[u8] { s.bytes() }
 
 fn ask(t: jsonrpc.Table, body: str) uses io {
     match t.handle(lit(body)) {

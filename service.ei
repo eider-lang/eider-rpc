@@ -38,7 +38,6 @@
 //! `P` and decodes the `params` array or object itself (a `List[i64]`, an enum), and `add_none`
 //! a method without parameters.
 
-import core.sys
 import std.bytes
 import std.serialization
 import json
@@ -55,7 +54,7 @@ trait Service {
 
 /// Mounts `svc` on `t`: every method it registers is named `<prefix>.<name>`.
 fn mount[S: Service](inout t: jsonrpc.Table, prefix: str, svc: S) {
-    let mut p = sys.lit(prefix)
+    let mut p = prefix.bytes()
     if p.len() > 0 { p.push(46) }
     let mut r = Registry(t.copy(), p)
     svc.register(inout r)
@@ -69,7 +68,7 @@ fn mount[S: Service](inout t: jsonrpc.Table, prefix: str, svc: S) {
 /// `Result[R, jsonrpc.Error]`. The methods are read by reflection (`methods(dyn Billing)`), so a
 /// method added to the trait is served without another line.
 fn mount_trait[D](inout t: jsonrpc.Table, prefix: str, svc: D) {
-    let mut p = sys.lit(prefix)
+    let mut p = prefix.bytes()
     if p.len() > 0 { p.push(46) }
     let mut r = Registry(t.copy(), p)
     comptime for m in methods(D) {
@@ -92,7 +91,7 @@ private fn decode_failed(e: serialization.Error) -> jsonrpc.Error {
 fn encoded[R: serialization.Serialize](r: R) -> Result[List[u8], jsonrpc.Error] {
     match json.to_bytes(r) {
         Ok(b) => Ok(b)
-        Err(e) => Err(jsonrpc.error_data(jsonrpc.INTERNAL_ERROR, sys.lit("Invalid result"), json.quote(serialization.error_text(e))))
+        Err(e) => Err(jsonrpc.error_data(jsonrpc.INTERNAL_ERROR, "Invalid result".bytes(), json.quote(serialization.error_text(e))))
     }
 }
 
@@ -106,7 +105,7 @@ fn params_as[P: serialization.Deserialize](p: jsonrpc.Params) -> Result[P, jsonr
     } else if !p.named() {
         let none: Option[P] = None
         let names = serialization.member_names(none, "json")
-        if (json.len(d, node) as usize) > names.len() { return Err(jsonrpc.invalid_params(sys.lit("too many parameters"))) }
+        if (json.len(d, node) as usize) > names.len() { return Err(jsonrpc.invalid_params("too many parameters".bytes())) }
         let mut keys: List[List[u8]] = List.new()
         let mut vals: List[u32] = List.new()
         for i in 0..json.len(d, node) {
@@ -123,7 +122,7 @@ fn params_as[P: serialization.Deserialize](p: jsonrpc.Params) -> Result[P, jsonr
 
 /// The `params` node itself as a `P` (an array or object, whatever P decodes from).
 fn value_as[P: serialization.Deserialize](p: jsonrpc.Params) -> Result[P, jsonrpc.Error] {
-    if !p.present { return Err(jsonrpc.invalid_params(sys.lit("parameters are required"))) }
+    if !p.present { return Err(jsonrpc.invalid_params("parameters are required".bytes())) }
     match P.deserialize(json.deserializer(p.doc, p.node)) {
         Ok(x) => Ok(x)
         Err(e) => Err(decode_failed(e))
@@ -131,7 +130,7 @@ fn value_as[P: serialization.Deserialize](p: jsonrpc.Params) -> Result[P, jsonrp
 }
 
 impl Registry {
-    fn full(self, name: str) -> List[u8] { bytes.concat(self.prefix, sys.lit(name)) }
+    fn full(self, name: str) -> List[u8] { bytes.concat(self.prefix, name.bytes()) }
 
     /// A method whose parameters are the members (or, positionally, the fields) of record P.
     fn add_json[P: serialization.Deserialize, R: serialization.Serialize](inout self, name: str, f: fn(P) -> Result[R, jsonrpc.Error]) {

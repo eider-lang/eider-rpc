@@ -2,7 +2,6 @@
 // Table, typed methods (decoders, encoders, -32602 from a bad parameter), errors with data,
 // the HTTP handler's method and media-type checks, and the client's reply parsing.
 
-import core.sys
 import std.bytes
 import std.io
 import json
@@ -32,7 +31,7 @@ fn methods() -> jsonrpc.Table {
     t.add("get_data", |p: jsonrpc.Params| -> Result[List[u8], jsonrpc.Error] {
         p.none()?
         let mut items: List[List[u8]] = List.new()
-        items.push(jsonrpc.string(sys.lit("hello")))
+        items.push(jsonrpc.string("hello".bytes()))
         items.push(jsonrpc.int(5))
         Ok(jsonrpc.array(items))
     })
@@ -42,25 +41,25 @@ fn methods() -> jsonrpc.Table {
             Some(n) => p.bool(1, "loud")?
             None => false
         }
-        let mut g = sys.lit("hello, ")
+        let mut g = "hello, ".bytes()
         bytes.append(inout g, name)
         if loud { g.push(33) }
         let mut keys: List[List[u8]] = List.new()
-        keys.push(sys.lit("greeting"))
+        keys.push("greeting".bytes())
         let mut vals: List[List[u8]] = List.new()
         vals.push(jsonrpc.string(g))
         Ok(jsonrpc.object(keys, vals))
     })
     t.add("fail", |p: jsonrpc.Params| -> Result[List[u8], jsonrpc.Error] {
-        Err(jsonrpc.error_data(-32001, sys.lit("out of stock"), p.raw(0, "item")?))
+        Err(jsonrpc.error_data(-32001, "out of stock".bytes(), p.raw(0, "item")?))
     })
     t
 }
 
 fn ask(t: jsonrpc.Table, body: str) uses io {
-    io.outln(bytes.concat(sys.lit("--> "), sys.lit(body)))
-    match t.handle(sys.lit(body)) {
-        Some(r) => io.outln(bytes.concat(sys.lit("<-- "), r))
+    io.outln(bytes.concat("--> ".bytes(), body.bytes()))
+    match t.handle(body.bytes()) {
+        Some(r) => io.outln(bytes.concat("<-- ".bytes(), r))
         None => print("<-- (nothing)")
     }
 }
@@ -69,14 +68,14 @@ fn show_http(r: http.Response) uses io {
     let mut l = bytes.from_u64(r.status as u64)
     match r.header("allow") {
         Some(v) => {
-            bytes.append(inout l, sys.lit(" allow="))
+            bytes.append(inout l, " allow=".bytes())
             bytes.append(inout l, v)
         }
         None => {}
     }
     match r.header("content-type") {
         Some(v) => {
-            bytes.append(inout l, sys.lit(" type="))
+            bytes.append(inout l, " type=".bytes())
             bytes.append(inout l, v)
         }
         None => {}
@@ -88,9 +87,9 @@ fn show_http(r: http.Response) uses io {
 
 fn show_reply(r: Result[rpcclient.Reply, String]) uses io {
     match r {
-        Ok(rpcclient.Value(d, n)) => io.outln(bytes.concat(sys.lit("value "), json.write(d, n)))
+        Ok(rpcclient.Value(d, n)) => io.outln(bytes.concat("value ".bytes(), json.write(d, n)))
         Ok(rpcclient.Fault(e)) => {
-            let mut l = sys.lit("fault ")
+            let mut l = "fault ".bytes()
             bytes.append(inout l, bytes.from_i64(e.code))
             l.push(32)
             bytes.append(inout l, e.message)
@@ -142,28 +141,28 @@ fn main() uses io {
 
     print("-- over HTTP")
     let h = jsonrpc.handler(t)
-    let mut get = http.request("GET", sys.lit("/rpc"))
+    let mut get = http.request("GET", "/rpc".bytes())
     show_http(h(get))
-    let mut post = http.request("POST", sys.lit("/rpc"))
-    post.body = sys.lit("{{\"jsonrpc\":\"2.0\",\"method\":\"sum\",\"params\":[1,2],\"id\":1}}")
+    let mut post = http.request("POST", "/rpc".bytes())
+    post.body = "{{\"jsonrpc\":\"2.0\",\"method\":\"sum\",\"params\":[1,2],\"id\":1}}".bytes()
     show_http(h(post))
-    post.set_header("Content-Type", sys.lit("text/plain"))
+    post.set_header("Content-Type", "text/plain".bytes())
     show_http(h(post))
     post.headers = List.new()
-    post.set_header("content-type", sys.lit("Application/JSON; charset=utf-8"))
+    post.set_header("content-type", "Application/JSON; charset=utf-8".bytes())
     show_http(h(post))
-    post.body = sys.lit("{{\"jsonrpc\":\"2.0\",\"method\":\"update\"}}")
+    post.body = "{{\"jsonrpc\":\"2.0\",\"method\":\"update\"}}".bytes()
     show_http(h(post))
 
     print("-- the client's view of replies")
-    io.outln(rpcclient.request_body(sys.lit("subtract"), sys.lit("[42,23]"), Some(7)))
-    io.outln(rpcclient.request_body(sys.lit("update"), List.new(), None))
-    show_reply(rpcclient.parse_reply(sys.lit("{{\"jsonrpc\":\"2.0\",\"result\":{{\"a\":[1,2]}},\"id\":7}}"), 7))
-    show_reply(rpcclient.parse_reply(sys.lit("{{\"jsonrpc\":\"2.0\",\"error\":{{\"code\":-32601,\"message\":\"Method not found\"}},\"id\":7}}"), 7))
-    show_reply(rpcclient.parse_reply(sys.lit("{{\"jsonrpc\":\"2.0\",\"error\":{{\"code\":-32700,\"message\":\"Parse error\",\"data\":\"x\"}},\"id\":null}}"), 7))
-    show_reply(rpcclient.parse_reply(sys.lit("{{\"jsonrpc\":\"2.0\",\"result\":1,\"id\":8}}"), 7))
-    show_reply(rpcclient.parse_reply(sys.lit("{{\"jsonrpc\":\"2.0\",\"result\":1,\"error\":{{}},\"id\":7}}"), 7))
-    show_reply(rpcclient.parse_reply(sys.lit("{{\"result\":1,\"id\":7}}"), 7))
-    show_reply(rpcclient.parse_reply(sys.lit("{{\"jsonrpc\":\"2.0\",\"result\":1}}"), 7))
-    show_reply(rpcclient.parse_reply(sys.lit("not json"), 7))
+    io.outln(rpcclient.request_body("subtract".bytes(), "[42,23]".bytes(), Some(7)))
+    io.outln(rpcclient.request_body("update".bytes(), List.new(), None))
+    show_reply(rpcclient.parse_reply("{{\"jsonrpc\":\"2.0\",\"result\":{{\"a\":[1,2]}},\"id\":7}}".bytes(), 7))
+    show_reply(rpcclient.parse_reply("{{\"jsonrpc\":\"2.0\",\"error\":{{\"code\":-32601,\"message\":\"Method not found\"}},\"id\":7}}".bytes(), 7))
+    show_reply(rpcclient.parse_reply("{{\"jsonrpc\":\"2.0\",\"error\":{{\"code\":-32700,\"message\":\"Parse error\",\"data\":\"x\"}},\"id\":null}}".bytes(), 7))
+    show_reply(rpcclient.parse_reply("{{\"jsonrpc\":\"2.0\",\"result\":1,\"id\":8}}".bytes(), 7))
+    show_reply(rpcclient.parse_reply("{{\"jsonrpc\":\"2.0\",\"result\":1,\"error\":{{}},\"id\":7}}".bytes(), 7))
+    show_reply(rpcclient.parse_reply("{{\"result\":1,\"id\":7}}".bytes(), 7))
+    show_reply(rpcclient.parse_reply("{{\"jsonrpc\":\"2.0\",\"result\":1}}".bytes(), 7))
+    show_reply(rpcclient.parse_reply("not json".bytes(), 7))
 }

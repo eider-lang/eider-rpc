@@ -22,15 +22,15 @@ type Reply = | Value(doc: json.Doc, node: u32) | Fault(e: jsonrpc.Error)
 /// A request body: `params` is JSON text (an array or object; empty for none); `id` None
 /// makes it a notification.
 fn request_body(method: List[u8], params: List[u8], id: Option[i64]) -> List[u8] {
-    let mut out = sys.lit("{{\"jsonrpc\":\"2.0\",\"method\":")
+    let mut out = "{{\"jsonrpc\":\"2.0\",\"method\":".bytes()
     json.quote_into(inout out, method)
     if params.len() > 0 {
-        bytes.append(inout out, sys.lit(",\"params\":"))
+        bytes.append(inout out, ",\"params\":".bytes())
         bytes.append(inout out, params)
     }
     match id {
         Some(n) => {
-            bytes.append(inout out, sys.lit(",\"id\":"))
+            bytes.append(inout out, ",\"id\":".bytes())
             bytes.append(inout out, bytes.from_i64(n))
         }
         None => {}
@@ -51,7 +51,7 @@ fn parse_reply(body: List[u8], id: i64) -> Result[Reply, String] {
     }
     let r = d.root
     let ok_version = match json.field(d, r, "jsonrpc") {
-        Some(v) => bytes.eq(json.as_str(d, v).unwrap_or(List.new()), sys.lit("2.0"))
+        Some(v) => bytes.eq(json.as_str(d, v).unwrap_or(List.new()), "2.0".bytes())
         None => false
     }
     if json.kind(d, r) != json.OBJECT || !ok_version { return Err(String.from("jsonrpc: not a JSON-RPC 2.0 response")) }
@@ -89,14 +89,14 @@ fn parse_reply(body: List[u8], id: i64) -> Result[Reply, String] {
 
 private fn post(inout c: client.Conn, target: List[u8], body: List[u8], dl: time.Deadline) -> Result[http.Response, ioerror.Error] uses net, io, clock {
     let mut req = http.request("POST", target)
-    req.set_header("Content-Type", sys.lit("application/json"))
+    req.set_header("Content-Type", "application/json".bytes())
     req.body = body
     c.request(req, dl)
 }
 
 /// Calls `method` with `params` (JSON text; empty for none) at `target` on `c`, with id `id`.
 fn call(inout c: client.Conn, target: str, method: str, params: List[u8], id: i64, dl: time.Deadline) -> Result[Reply, ioerror.Error] uses net, io, clock {
-    let resp = post(inout c, sys.lit(target), request_body(sys.lit(method), params, Some(id)), dl)?
+    let resp = post(inout c, target.bytes(), request_body(method.bytes(), params, Some(id)), dl)?
     if resp.status != 200 {
         let mut m = String.from("jsonrpc: HTTP status ")
         m.append(String.from_int(resp.status as i64))
@@ -107,7 +107,7 @@ fn call(inout c: client.Conn, target: str, method: str, params: List[u8], id: i6
 
 /// Sends a notification (no reply expected: Ok when the server answered 204).
 fn notify(inout c: client.Conn, target: str, method: str, params: List[u8], dl: time.Deadline) -> Result[bool, ioerror.Error] uses net, io, clock {
-    let resp = post(inout c, sys.lit(target), request_body(sys.lit(method), params, None), dl)?
+    let resp = post(inout c, target.bytes(), request_body(method.bytes(), params, None), dl)?
     if resp.status != 204 {
         let mut m = String.from("jsonrpc: HTTP status ")
         m.append(String.from_int(resp.status as i64))

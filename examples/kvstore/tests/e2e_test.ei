@@ -22,9 +22,9 @@ import kvstore.kv
 
 fn show(r: Result[rpcclient.Reply, ioerror.Error]) uses io {
     match r {
-        Ok(rpcclient.Value(d, n)) => io.outln(bytes.concat(sys.lit("= "), json.write(d, n)))
+        Ok(rpcclient.Value(d, n)) => io.outln(bytes.concat("= ".bytes(), json.write(d, n)))
         Ok(rpcclient.Fault(e)) => {
-            let mut l = sys.lit("! ")
+            let mut l = "! ".bytes()
             bytes.append(inout l, bytes.from_i64(e.code))
             l.push(32)
             bytes.append(inout l, e.message)
@@ -52,29 +52,29 @@ fn main() uses io, net, clock, threads {
 
     print("-- calls on one connection")
     let mut c = client.connect(addr, dl).unwrap()
-    show(rpcclient.call(inout c, "/rpc", "kv.put", sys.lit("[\"lang\", \"eider\"]"), 1, dl))
-    show(rpcclient.call(inout c, "/rpc", "kv.put", sys.lit("{{\"key\": \"lang\", \"value\": \"Eider\"}}"), 2, dl))
-    show(rpcclient.call(inout c, "/rpc", "kv.get", sys.lit("[\"lang\"]"), 3, dl))
-    show(rpcclient.call(inout c, "/rpc", "kv.get", sys.lit("[\"missing\"]"), 4, dl))
-    show(rpcclient.call(inout c, "/rpc", "kv.put", sys.lit("[\"tmp\", \"x\"]"), 5, dl))
+    show(rpcclient.call(inout c, "/rpc", "kv.put", "[\"lang\", \"eider\"]".bytes(), 1, dl))
+    show(rpcclient.call(inout c, "/rpc", "kv.put", "{{\"key\": \"lang\", \"value\": \"Eider\"}}".bytes(), 2, dl))
+    show(rpcclient.call(inout c, "/rpc", "kv.get", "[\"lang\"]".bytes(), 3, dl))
+    show(rpcclient.call(inout c, "/rpc", "kv.get", "[\"missing\"]".bytes(), 4, dl))
+    show(rpcclient.call(inout c, "/rpc", "kv.put", "[\"tmp\", \"x\"]".bytes(), 5, dl))
     show(rpcclient.call(inout c, "/rpc", "kv.keys", List.new(), 6, dl))
-    show(rpcclient.call(inout c, "/rpc", "kv.delete", sys.lit("[\"tmp\"]"), 7, dl))
-    show(rpcclient.call(inout c, "/rpc", "kv.delete", sys.lit("[\"tmp\"]"), 8, dl))
-    show(rpcclient.call(inout c, "/rpc", "math.add", sys.lit("[40, 2]"), 9, dl))
-    show(rpcclient.call(inout c, "/rpc", "math.div", sys.lit("{{\"a\": 7, \"b\": 0}}"), 10, dl))
-    show(rpcclient.call(inout c, "/rpc", "math.add", sys.lit("[9223372036854775807, 1]"), 11, dl))
-    show(rpcclient.call(inout c, "/rpc", "math.add", sys.lit("{{\"a\": 40, \"b\": 2}}"), 31, dl))
-    show(rpcclient.call(inout c, "/rpc", "math.add", sys.lit("{{\"a\": 40, \"b\": 2, \"c\": 1}}"), 32, dl))
-    show(rpcclient.call(inout c, "/rpc", "math.add", sys.lit("{{\"a\": 40, \"b\": \"2\"}}"), 33, dl))
+    show(rpcclient.call(inout c, "/rpc", "kv.delete", "[\"tmp\"]".bytes(), 7, dl))
+    show(rpcclient.call(inout c, "/rpc", "kv.delete", "[\"tmp\"]".bytes(), 8, dl))
+    show(rpcclient.call(inout c, "/rpc", "math.add", "[40, 2]".bytes(), 9, dl))
+    show(rpcclient.call(inout c, "/rpc", "math.div", "{{\"a\": 7, \"b\": 0}}".bytes(), 10, dl))
+    show(rpcclient.call(inout c, "/rpc", "math.add", "[9223372036854775807, 1]".bytes(), 11, dl))
+    show(rpcclient.call(inout c, "/rpc", "math.add", "{{\"a\": 40, \"b\": 2}}".bytes(), 31, dl))
+    show(rpcclient.call(inout c, "/rpc", "math.add", "{{\"a\": 40, \"b\": 2, \"c\": 1}}".bytes(), 32, dl))
+    show(rpcclient.call(inout c, "/rpc", "math.add", "{{\"a\": 40, \"b\": \"2\"}}".bytes(), 33, dl))
     show(rpcclient.call(inout c, "/rpc", "kv.stats", List.new(), 34, dl))
-    show(rpcclient.call(inout c, "/rpc", "kv.get", sys.lit("[1]"), 12, dl))
+    show(rpcclient.call(inout c, "/rpc", "kv.get", "[1]".bytes(), 12, dl))
     show(rpcclient.call(inout c, "/rpc", "no.such", List.new(), 13, dl))
-    print(rpcclient.notify(inout c, "/rpc", "kv.put", sys.lit("[\"quiet\", \"yes\"]"), dl).unwrap())
-    show(rpcclient.call(inout c, "/rpc", "kv.get", sys.lit("[\"quiet\"]"), 14, dl))
+    print(rpcclient.notify(inout c, "/rpc", "kv.put", "[\"quiet\", \"yes\"]".bytes(), dl).unwrap())
+    show(rpcclient.call(inout c, "/rpc", "kv.get", "[\"quiet\"]".bytes(), 14, dl))
     print(c.open)
 
     print("-- a batch, and the REST side")
-    let batch = sys.lit("[{{\"jsonrpc\":\"2.0\",\"method\":\"math.add\",\"params\":[1,2],\"id\":\"a\"}},{{\"jsonrpc\":\"2.0\",\"method\":\"kv.put\",\"params\":[\"n\",\"1\"]}},{{\"jsonrpc\":\"2.0\",\"method\":\"kv.get\",\"params\":[\"n\"],\"id\":\"b\"}}]")
+    let batch = "[{{\"jsonrpc\":\"2.0\",\"method\":\"math.add\",\"params\":[1,2],\"id\":\"a\"}},{{\"jsonrpc\":\"2.0\",\"method\":\"kv.put\",\"params\":[\"n\",\"1\"]}},{{\"jsonrpc\":\"2.0\",\"method\":\"kv.get\",\"params\":[\"n\"],\"id\":\"b\"}}]".bytes()
     let br = client.post(addr, "/rpc", "application/json", batch, dl).unwrap()
     print(br.status)
     io.outln(br.body)
@@ -92,13 +92,13 @@ fn main() uses io, net, clock, threads {
             let mut cc = client.connect(addr, tk.bound(dl))?
             let mut stored: i64 = 0
             for i in 0..25 {
-                let mut key = sys.lit("w")
+                let mut key = "w".bytes()
                 bytes.append(inout key, bytes.from_i64(who))
                 key.push(45)
                 bytes.append(inout key, bytes.from_i64(i as i64))
-                let mut params = sys.lit("[")
+                let mut params = "[".bytes()
                 json.quote_into(inout params, key)
-                bytes.append(inout params, sys.lit(", \"v\"]"))
+                bytes.append(inout params, ", \"v\"]".bytes())
                 match rpcclient.call(inout cc, "/rpc", "kv.put", params, i as i64, tk.bound(dl))? {
                     rpcclient.Value(d, n) => { stored += 1 }
                     rpcclient.Fault(e) => { return error.fail(sys.to_string(e.message)) }
